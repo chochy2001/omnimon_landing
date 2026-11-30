@@ -45,7 +45,7 @@ omnimon_landing/
 ├── package.json                    # Scripts and dependencies (Astro 7.4.12, Tailwind 4.3.5)
 ├── public/                         # Static assets (favicon, fonts, images, .htaccess, robots.txt)
 ├── src/
-│   ├── consts.ts                   # OMNIMON_VERSION, PUBLISHED_VERSION, RELEASE_DATE ('6.8.1', '5 Nov 2026')
+│   ├── consts.ts                   # OMNIMON_VERSION, PUBLISHED_VERSION, RELEASE_DATE ('6.8.2', '30 Nov 2026')
 │   ├── layouts/Layout.astro        # Shared layout, SEO meta, <meta name="omnimon-build"> fingerprint
 │   ├── components/                 # HomePage, LanguageSwitcher, LegalDoc, ThemeToggle, CookieBanner, PostHogInit
 │   ├── lib/                        # Locale, release index, legal, consent, theme helpers + *.test.ts unit suites
@@ -67,9 +67,9 @@ omnimon_landing/
         └── deploy-hostinger.yml    # Deploy landing (Hostinger FTP)
 ```
 
-## Release Sync (`CAPDESIS/omnimon` `v6.8.1`)
+## Release Sync (`CAPDESIS/omnimon` `v6.8.2`)
 
-- [`src/consts.ts`](src/consts.ts) pins `OMNIMON_VERSION = '6.8.1'`, `PUBLISHED_VERSION = '6.8.1'`, and `RELEASE_DATE = '5 Nov 2026'`, matching the `v6.8.1` GitHub Release published `2026-11-05` on `CAPDESIS/omnimon` (`OmniMon-6.8.1-macOS-Universal.dmg`, `OmniMon-6.8.1-Windows.msi`, Linux `.AppImage`/`.deb`/`.rpm`, `releases.json`, `SHA256SUMS.txt`).
+- [`src/consts.ts`](src/consts.ts) pins `OMNIMON_VERSION = '6.8.2'`, `PUBLISHED_VERSION = '6.8.2'`, and `RELEASE_DATE = '30 Nov 2026'`, matching the `v6.8.2` GitHub Release published `2026-11-30` on `CAPDESIS/omnimon` (`OmniMon-6.8.2-macOS-Universal.dmg`, `OmniMon-6.8.2-Windows.msi`, Linux `.AppImage`/`.deb`/`.rpm`, `releases.json`, `SHA256SUMS.txt`).
 - [`src/lib/releases.ts`](src/lib/releases.ts) and the EN/ES blog pages list published releases newest-first (`v6.8.1` down to `v6.4.1`; Spanish slugs end in `-es`).
 - Repository links on served pages must point to `CAPDESIS/omnimon` (enforced by [`scripts/tests/repo_links.test.ts`](scripts/tests/repo_links.test.ts)), while the macOS Homebrew tap command remains `brew tap chochy2001/omnimon` (`chochy2001/homebrew-omnimon`).
 

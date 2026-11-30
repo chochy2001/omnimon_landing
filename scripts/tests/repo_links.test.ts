@@ -55,6 +55,11 @@ describe('served pages link the OmniMon repository at its current owner', () => 
   test('the home page and release posts do link the repository at CAPDESIS', () => {
     const home = readFileSync(join(distDir, 'index.html'), 'utf8');
     expect(home).toContain('https://github.com/CAPDESIS/omnimon/releases/latest');
+    const spanishHome = readFileSync(join(distDir, 'es', 'index.html'), 'utf8');
+    for (const html of [home, spanishHome]) {
+      expect(html).toContain('https://github.com/CAPDESIS/omnimon/releases/tag/v6.8.2');
+      expect(html).toContain('shasum -a 256 OmniMon-6.8.2-macOS-Universal.dmg');
+    }
     expect(home).toContain('https://github.com/CAPDESIS/omnimon#readme');
     expect(home).toContain(
       'https://raw.githubusercontent.com/CAPDESIS/omnimon/main/scripts/install-web.sh',

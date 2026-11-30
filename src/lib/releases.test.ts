@@ -10,11 +10,11 @@ import {
 } from './releases';
 
 describe('release metadata', () => {
-  test('pins published release v6.8.1 on 5 Nov 2026', () => {
-    expect(OMNIMON_VERSION).toBe('6.8.1');
-    expect(PUBLISHED_VERSION).toBe('6.8.1');
-    expect(RELEASE_DATE).toBe('5 Nov 2026');
-    expect(RELEASE_DATE_ES).toBe('5 Nov 2026');
+  test('pins published release v6.8.2 on 30 Nov 2026', () => {
+    expect(OMNIMON_VERSION).toBe('6.8.2');
+    expect(PUBLISHED_VERSION).toBe('6.8.2');
+    expect(RELEASE_DATE).toBe('30 Nov 2026');
+    expect(RELEASE_DATE_ES).toBe('30 Nov 2026');
   });
 
   test('builds locale-aware release slugs from the central version', () => {
@@ -26,16 +26,13 @@ describe('release metadata', () => {
     );
   });
 
-  test('keeps english blog metadata aligned with src/consts.ts', () => {
-    expect(latestReleasePost.slug).toBe(buildReleaseSlug(OMNIMON_VERSION));
-    expect(latestReleasePost.title).toContain(`v${OMNIMON_VERSION}`);
-    expect(latestReleasePost.date).toBe(RELEASE_DATE);
-  });
-
-  test('keeps spanish blog metadata aligned with src/consts.ts', () => {
-    expect(latestReleasePostEs.slug).toBe(buildReleaseSlug(OMNIMON_VERSION, 'es'));
-    expect(latestReleasePostEs.title).toContain(`v${OMNIMON_VERSION}`);
-    expect(latestReleasePostEs.date).toBe(RELEASE_DATE_ES);
+  test('historical blog metadata keeps its original version and date', () => {
+    expect(latestReleasePost.slug).toBe(buildReleaseSlug('6.8.1'));
+    expect(latestReleasePostEs.slug).toBe(buildReleaseSlug('6.8.1', 'es'));
+    for (const post of [latestReleasePost, latestReleasePostEs]) {
+      expect(post.title).toContain('v6.8.1');
+      expect(post.date).toBe('5 Nov 2026');
+    }
   });
 
   test('blog indexes only list posts that have pages', () => {

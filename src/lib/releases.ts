@@ -1,5 +1,3 @@
-import { OMNIMON_VERSION, RELEASE_DATE, RELEASE_DATE_ES } from '../consts';
-
 export type BlogPostPreview = {
   slug: string;
   title: string;
@@ -13,17 +11,17 @@ export function buildReleaseSlug(version: string, locale: 'en' | 'es' = 'en'): s
 }
 
 export const latestReleasePost: BlogPostPreview = {
-  slug: buildReleaseSlug(OMNIMON_VERSION),
-  title: `OmniMon v${OMNIMON_VERSION}: Spanish UI Fixes & Patch Release`,
-  date: RELEASE_DATE,
+  slug: buildReleaseSlug('6.8.1'),
+  title: `OmniMon v6.8.1: Spanish UI Fixes & Patch Release`,
+  date: '5 Nov 2026',
   summary:
     'Rebuilt multiplatform installers carrying Spanish UI and network-alert orthography fixes, updated Cargo and desktop dependencies, and stricter CI Clippy and typecheck checks.',
 };
 
 export const latestReleasePostEs: BlogPostPreview = {
-  slug: buildReleaseSlug(OMNIMON_VERSION, 'es'),
-  title: `OmniMon v${OMNIMON_VERSION}: Correcciones de Ortografía y Parche`,
-  date: RELEASE_DATE_ES,
+  slug: buildReleaseSlug('6.8.1', 'es'),
+  title: `OmniMon v6.8.1: Correcciones de Ortografía y Parche`,
+  date: '5 Nov 2026',
   summary:
     'Instaladores multiplataforma recompilados con correcciones de ortografía en español en la UI y alertas de red, dependencias actualizadas en Cargo y desktop, y checks más estrictos en CI.',
 };
