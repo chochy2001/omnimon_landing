@@ -1,6 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { PUBLISHED_VERSION } from '../../src/consts';
+import { HOME_SCREENSHOT_VERSION } from '../../src/lib/home';
+import { buildReleaseSlug } from '../../src/lib/releases';
 
 // The OmniMon app repository moved from chochy2001/omnimon to CAPDESIS/omnimon.
 // Links to the old owner only work while GitHub keeps the transfer redirect, so
@@ -72,6 +75,22 @@ describe('served pages link the OmniMon repository at its current owner', () => 
       const html = readFileSync(page, 'utf8');
       expect(html, relative(distDir, page)).toContain('brew tap chochy2001/omnimon');
       expect(html, relative(distDir, page)).not.toContain('brew tap CAPDESIS/omnimon');
+    }
+  });
+
+  test('both builds link the published release and preserve the captured app version', () => {
+    const release = `https://github.com/CAPDESIS/omnimon/releases/tag/v${PUBLISHED_VERSION}`;
+    const sitemap = readFileSync(join(distDir, 'sitemap.xml'), 'utf8');
+    for (const locale of ['en', 'es'] as const) {
+      const prefix = locale === 'en' ? '' : 'es/';
+      const home = readFileSync(join(distDir, prefix, 'index.html'), 'utf8');
+      const blogPath = `${prefix}blog/${buildReleaseSlug(PUBLISHED_VERSION, locale)}/`;
+      const blogPost = readFileSync(join(distDir, blogPath, 'index.html'), 'utf8');
+      expect(home).toContain(release);
+      expect(home).toContain(`shasum -a 256 OmniMon-${PUBLISHED_VERSION}-macOS-Universal.dmg`);
+      expect(home).toContain(`OmniMon ${HOME_SCREENSHOT_VERSION}.`);
+      expect(blogPost).toContain(release);
+      expect(sitemap).toContain(`<loc>https://omnimon.com.mx/${blogPath}</loc>`);
     }
   });
 });

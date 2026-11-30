@@ -10,11 +10,11 @@ import {
 } from './releases';
 
 describe('release metadata', () => {
-  test('pins published release v6.8.1 on 5 Nov 2026', () => {
-    expect(OMNIMON_VERSION).toBe('6.8.1');
-    expect(PUBLISHED_VERSION).toBe('6.8.1');
-    expect(RELEASE_DATE).toBe('5 Nov 2026');
-    expect(RELEASE_DATE_ES).toBe('5 Nov 2026');
+  test('pins published release v6.8.2 on 30 Nov 2026', () => {
+    expect(OMNIMON_VERSION).toBe('6.8.2');
+    expect(PUBLISHED_VERSION).toBe('6.8.2');
+    expect(RELEASE_DATE).toBe('30 Nov 2026');
+    expect(RELEASE_DATE_ES).toBe('30 Nov 2026');
   });
 
   test('builds locale-aware release slugs from the central version', () => {
@@ -47,6 +47,7 @@ describe('release metadata', () => {
       expect(existsSync(join(pages, 'es/blog', `${post.slug}.astro`))).toBe(true);
     }
     expect(publishedPosts('en').map((post) => post.slug)).toEqual([
+      'v6-8-2-release',
       'v6-8-1-release',
       'v6-8-0-release',
       'v6-7-0-release',
@@ -55,6 +56,7 @@ describe('release metadata', () => {
       'v6-4-1-release',
     ]);
     expect(publishedPosts('es').map((post) => post.slug)).toEqual([
+      'v6-8-2-release-es',
       'v6-8-1-release-es',
       'v6-8-0-release-es',
       'v6-7-0-release-es',

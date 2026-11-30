@@ -104,7 +104,7 @@ export const homeCopy: Record<ConsentLocale, HomeCopy> = {
     cliTitle: 'CLI + GUI',
     cliBody: 'La app de escritorio muestra procesos y alertas. La CLI ofrece diagnóstico y una vista interactiva en la terminal.',
     releaseKicker: `Release ${v}`,
-    releaseH2: 'Lo más importante que trae esta versión',
+    releaseH2: 'Qué incluye OmniMon',
     releaseLead:
       'Memory Guard en macOS, Zombie Killer en la app, y el mismo contrato: no matar lo que estás usando.',
     highlights: [
@@ -273,7 +273,7 @@ export const homeCopy: Record<ConsentLocale, HomeCopy> = {
     cliTitle: 'CLI + GUI',
     cliBody: 'The desktop app shows processes and alerts. The CLI offers diagnostics and an interactive terminal view.',
     releaseKicker: `Release ${v}`,
-    releaseH2: 'What ships in this release',
+    releaseH2: 'What OmniMon includes',
     releaseLead:
       'Memory Guard on macOS, Zombie Killer in the app, and the same rule: do not kill what you are using.',
     highlights: [
