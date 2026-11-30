@@ -45,7 +45,7 @@ omnimon_landing/
 ├── package.json                    # Scripts and dependencies (Astro 7.4.12, Tailwind 4.3.5)
 ├── public/                         # Static assets (favicon, fonts, images, .htaccess, robots.txt)
 ├── src/
-│   ├── consts.ts                   # OMNIMON_VERSION, PUBLISHED_VERSION, RELEASE_DATE ('6.8.2', '30 Nov 2026')
+│   ├── consts.ts                   # OMNIMON_VERSION, PUBLISHED_VERSION, RELEASE_DATE
 │   ├── layouts/Layout.astro        # Shared layout, SEO meta, <meta name="omnimon-build"> fingerprint
 │   ├── components/                 # HomePage, LanguageSwitcher, LegalDoc, ThemeToggle, CookieBanner, PostHogInit
 │   ├── lib/                        # Locale, release index, legal, consent, theme helpers + *.test.ts unit suites
@@ -55,8 +55,8 @@ omnimon_landing/
 │       ├── en/index.astro          # Redirects /en/ -> /
 │       ├── es/index.astro          # Spanish home (/es/)
 │       ├── privacy.astro / terms.astro / cookies.astro (+ /es/*)
-│       ├── blog/                   # Release posts v6.4.1 .. v6.8.2 (EN)
-│       ├── es/blog/                # Release posts v6.4.1 .. v6.8.2 (ES, *-es)
+│       ├── blog/                   # Release posts (EN)
+│       ├── es/blog/                # Release posts (ES, *-es)
 │       └── 404.astro               # Branded 404 page
 ├── scripts/                        # OG generator, screenshot optimizer, FTPS/PNG/robots/version.json helpers
 │   └── tests/                      # Playwright TS suites + 6 bash deploy contract tests
@@ -67,10 +67,10 @@ omnimon_landing/
         └── deploy-hostinger.yml    # Deploy landing (Hostinger FTP)
 ```
 
-## Release Sync (`CAPDESIS/omnimon` `v6.8.2`)
+## Release Sync
 
-- [`src/consts.ts`](src/consts.ts) pins `OMNIMON_VERSION = '6.8.2'`, `PUBLISHED_VERSION = '6.8.2'`, `RELEASE_DATE = '30 Nov 2026'`, and `PUBLISHED_DMG_SHA256` for `OmniMon-6.8.2-macOS-Universal.dmg` (`e9df28b6e3b8f5810111d72133119b1c9571bb579f757b589ce171958fa10936`). That matches the `v6.8.2` GitHub Release published `2026-11-30` on `CAPDESIS/omnimon` (workflow `46364921037`): five installers (`OmniMon-6.8.2-macOS-Universal.dmg`, `OmniMon-6.8.2-Windows.msi`, `OmniMon-6.8.2-Linux.AppImage`, `OmniMon-6.8.2-Linux.deb`, `OmniMon-6.8.2-Linux.rpm`), a `.sig.json` for each, `releases.json`, and `SHA256SUMS.txt`.
-- [`src/lib/releases.ts`](src/lib/releases.ts) and the EN/ES blog pages list published releases newest-first (`v6.8.2` down to `v6.4.1`; Spanish slugs end in `-es`). The v6.8.1 posts stay as historical notes. Homepage screenshots stay labeled `6.8.1`, which is the build they show.
+- [`src/consts.ts`](src/consts.ts) tracks the published version and release date. [OmniMon v6.8.2](https://github.com/CAPDESIS/omnimon/releases/tag/v6.8.2), published on 30 Nov 2026, includes the macOS Universal DMG, Windows MSI, Linux packages, `releases.json` and `SHA256SUMS.txt`.
+- [`src/lib/releases.ts`](src/lib/releases.ts) and the EN/ES blog pages list published releases newest first. Spanish slugs end in `-es`.
 - Repository links on served pages must point to `CAPDESIS/omnimon` (enforced by [`scripts/tests/repo_links.test.ts`](scripts/tests/repo_links.test.ts)), while the macOS Homebrew tap command remains `brew tap chochy2001/omnimon` (`chochy2001/homebrew-omnimon`).
 
 ## CI & Live Deploy (`https://omnimon.com.mx`)

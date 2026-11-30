@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { PUBLISHED_VERSION } from '../consts';
 import {
   legalHref,
   legalLinkLabel,
@@ -66,8 +67,8 @@ describe('legal copy', () => {
   test('terms name the published tag and the no-payments rule', () => {
     const es = resolveLegalStrings('es');
     const en = resolveLegalStrings('en');
-    expect(es.termsBody.join(' ')).toContain('v6.8.2');
-    expect(en.termsBody.join(' ')).toContain('v6.8.2');
+    expect(es.termsBody.join(' ')).toContain(`v${PUBLISHED_VERSION}`);
+    expect(en.termsBody.join(' ')).toContain(`v${PUBLISHED_VERSION}`);
     expect(es.termsBody.join(' ')).not.toContain('v6.6.6');
     expect(en.termsBody.join(' ')).not.toContain('v6.6.6');
     expect(es.termsBody.join(' ')).not.toMatch(/pre-release/i);
