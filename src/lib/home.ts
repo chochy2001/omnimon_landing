@@ -91,7 +91,7 @@ export const homeCopy: Record<ConsentLocale, HomeCopy> = {
     releaseWord: 'Release',
     releaseDate: RELEASE_DATE_ES,
     h1: 'Observabilidad real, seguridad activa y asistencia IA en una sola consola.',
-    lead: `OmniMon ${v} une desktop nativo, CLI y TUI para monitorear procesos, red y alertas, con Memory Guard en macOS para leftovers idle sin falsos positivos.`,
+    lead: `OmniMon ${v} monitorea procesos, red y alertas. Descarga la app de escritorio o compila las herramientas de terminal desde el código fuente.`,
     ctaDownload: 'Descargar última versión',
     ctaDocs: 'Ver documentación',
     ctaSponsors: 'GitHub Sponsors',
@@ -110,7 +110,7 @@ export const homeCopy: Record<ConsentLocale, HomeCopy> = {
     qaTitle: 'QA reforzado',
     qaBody: 'Cobertura, ramas críticas y regresiones bajo control.',
     cliTitle: 'CLI + GUI',
-    cliBody: 'Paridad funcional para diagnóstico local y remoto.',
+    cliBody: 'La app de escritorio muestra procesos y alertas. La CLI ofrece diagnóstico y una vista interactiva en la terminal.',
     releaseKicker: `Release ${v}`,
     releaseH2: 'Lo más importante que trae esta versión',
     releaseLead:
@@ -158,16 +158,16 @@ export const homeCopy: Record<ConsentLocale, HomeCopy> = {
     flowH2: 'Desde la terminal al panel visual sin cambiar de herramienta',
     flowItems: [
       {
-        title: 'omnimon monitor',
+        title: 'omnimon tui',
         description: 'Vista interactiva de procesos, ranking y actividad del sistema en vivo.',
       },
       {
-        title: 'omnimon audit --security',
-        description: 'Validaciones locales y superficie de riesgo con salida para operadores.',
+        title: 'omnimon doctor',
+        description: 'Comprueba la salud del sistema y el estado de los controladores nativos.',
       },
       {
         title: 'omnimon-memory-guard prove',
-        description: 'Contrato del clasificador: leftovers sí, falsos positivos no.',
+        description: 'Ejecuta las pruebas del clasificador. Requiere instalar Memory Guard por separado en macOS.',
       },
     ],
     tutorialKicker: 'Tutorial básico',
@@ -264,7 +264,7 @@ export const homeCopy: Record<ConsentLocale, HomeCopy> = {
     releaseWord: 'Release',
     releaseDate: RELEASE_DATE,
     h1: 'Real observability, active security, and optional AI in one console.',
-    lead: `OmniMon ${v} ships a native desktop app, CLI, and TUI, plus a macOS Memory Guard that reaps idle leftovers without touching Warp, Chrome, or fseventsd.`,
+    lead: `OmniMon ${v} monitors processes, network activity, and alerts. Download the desktop app or build the terminal tools from source.`,
     ctaDownload: 'Download latest',
     ctaDocs: 'Read the docs',
     ctaSponsors: 'GitHub Sponsors',
@@ -283,7 +283,7 @@ export const homeCopy: Record<ConsentLocale, HomeCopy> = {
     qaTitle: 'Hardened QA',
     qaBody: 'Coverage, critical paths, and regression checks stay on.',
     cliTitle: 'CLI + GUI',
-    cliBody: 'Same capabilities for local and remote diagnosis.',
+    cliBody: 'The desktop app shows processes and alerts. The CLI offers diagnostics and an interactive terminal view.',
     releaseKicker: `Release ${v}`,
     releaseH2: 'What ships in this release',
     releaseLead:
@@ -331,16 +331,16 @@ export const homeCopy: Record<ConsentLocale, HomeCopy> = {
     flowH2: 'From the terminal to the visual panel without switching tools',
     flowItems: [
       {
-        title: 'omnimon monitor',
+        title: 'omnimon tui',
         description: 'Interactive view of processes, ranking, and live system activity.',
       },
       {
-        title: 'omnimon audit --security',
-        description: 'Local checks and risk surface with operator-friendly output.',
+        title: 'omnimon doctor',
+        description: 'Check system health and native driver status.',
       },
       {
         title: 'omnimon-memory-guard prove',
-        description: 'Classifier contract: leftovers yes, false positives no.',
+        description: 'Run the classifier checks. Install Memory Guard separately on macOS first.',
       },
     ],
     tutorialKicker: 'Quick start',

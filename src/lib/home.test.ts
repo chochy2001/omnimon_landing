@@ -64,6 +64,19 @@ describe('home copy', () => {
     const page = readFileSync(join(import.meta.dir, '../components/HomePage.astro'), 'utf8');
     expect(page).toContain('version: {PUBLISHED_VERSION}');
     expect(page).not.toContain('pre-release');
-    expect(page).toContain('[DONE] OmniMon {PUBLISHED_VERSION} is ready');
+  });
+
+  test('both locales and the terminal example use published CLI commands', () => {
+    const page = readFileSync(join(import.meta.dir, '../components/HomePage.astro'), 'utf8');
+    for (const copy of [homeCopy.en, homeCopy.es]) {
+      const commands = copy.flowItems.map(({ title }) => title);
+      expect(commands).toContain('omnimon tui');
+      expect(commands).toContain('omnimon doctor');
+      expect(commands).not.toContain('omnimon monitor');
+      expect(commands).not.toContain('omnimon audit --security');
+    }
+    expect(page).toContain('omnimon tui --help');
+    expect(page).toContain('omnimon doctor --help');
+    expect(page).not.toContain('Starting security audit');
   });
 });
