@@ -17,6 +17,7 @@
  * as measurement while proving nothing.
  */
 import { writeFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 
 const SHA_RE = /^[0-9a-f]{40}$/;
 
@@ -56,6 +57,6 @@ export function main(argv) {
   return 0;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   process.exit(main(process.argv.slice(2)));
 }

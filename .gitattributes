@@ -1,0 +1,2 @@
+# This captured HTTP response is a byte-for-byte test fixture.
+scripts/tests/testdata/served-robots-cloudflare.txt -text
