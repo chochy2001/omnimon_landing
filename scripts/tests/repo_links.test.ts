@@ -93,4 +93,13 @@ describe('served pages link the OmniMon repository at its current owner', () => 
       expect(sitemap).toContain(`<loc>https://omnimon.com.mx/${blogPath}</loc>`);
     }
   });
+
+  test('both historical v6.8.1 articles link their own installers', () => {
+    const release = 'https://github.com/CAPDESIS/omnimon/releases/tag/v6.8.1';
+    for (const locale of ['en', 'es'] as const) {
+      const prefix = locale === 'en' ? '' : 'es/';
+      const post = readFileSync(join(distDir, prefix, 'blog', buildReleaseSlug('6.8.1', locale), 'index.html'), 'utf8');
+      expect(post).toContain(`href="${release}"`);
+    }
+  });
 });
