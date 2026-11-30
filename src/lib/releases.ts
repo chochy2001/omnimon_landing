@@ -14,22 +14,29 @@ export function buildReleaseSlug(version: string, locale: 'en' | 'es' = 'en'): s
 
 export const latestReleasePost: BlogPostPreview = {
   slug: buildReleaseSlug(OMNIMON_VERSION),
-  title: `OmniMon v${OMNIMON_VERSION}: Spanish UI Fixes & Patch Release`,
+  title: `OmniMon v${OMNIMON_VERSION}: Tauri 2.13 and advisory updates`,
   date: RELEASE_DATE,
   summary:
-    'Rebuilt multiplatform installers carrying Spanish UI and network-alert orthography fixes, updated Cargo and desktop dependencies, and stricter CI Clippy and typecheck checks.',
+    'Tauri desktop host, API, and CLI at 2.13, with Linux glib 0.22.11 for GHSA-wrw7-89jp-8q8g, url, cookie, and ed25519-dalek advisory updates, and the AI chat Send button restored after Cancel.',
 };
 
 export const latestReleasePostEs: BlogPostPreview = {
   slug: buildReleaseSlug(OMNIMON_VERSION, 'es'),
-  title: `OmniMon v${OMNIMON_VERSION}: Correcciones de Ortografía y Parche`,
+  title: `OmniMon v${OMNIMON_VERSION}: Tauri 2.13 y avisos de dependencias`,
   date: RELEASE_DATE_ES,
   summary:
-    'Instaladores multiplataforma recompilados con correcciones de ortografía en español en la UI y alertas de red, dependencias actualizadas en Cargo y desktop, y checks más estrictos en CI.',
+    'Host, API y CLI de Tauri en 2.13, con glib 0.22.11 en Linux para GHSA-wrw7-89jp-8q8g, actualizaciones de url, cookie y ed25519-dalek, y el botón Enviar del chat de IA restaurado tras Cancelar.',
 };
 
 const publishedEnglishPosts: BlogPostPreview[] = [
   latestReleasePost,
+  {
+    slug: 'v6-8-1-release',
+    title: 'OmniMon v6.8.1: Spanish UI Fixes & Patch Release',
+    date: '5 Nov 2026',
+    summary:
+      'Rebuilt multiplatform installers carrying Spanish UI and network-alert orthography fixes, updated Cargo and desktop dependencies, and stricter CI Clippy and typecheck checks.',
+  },
   {
     slug: 'v6-8-0-release',
     title: 'OmniMon v6.8.0: Memory Guard for macOS',
@@ -69,6 +76,13 @@ const publishedEnglishPosts: BlogPostPreview[] = [
 
 const publishedSpanishPosts: BlogPostPreview[] = [
   latestReleasePostEs,
+  {
+    slug: 'v6-8-1-release-es',
+    title: 'OmniMon v6.8.1: Correcciones de Ortografía y Parche',
+    date: '5 Nov 2026',
+    summary:
+      'Instaladores multiplataforma recompilados con correcciones de ortografía en español en la UI y alertas de red, dependencias actualizadas en Cargo y desktop, y checks más estrictos en CI.',
+  },
   {
     slug: 'v6-8-0-release-es',
     title: 'OmniMon v6.8.0: Memory Guard para macOS',

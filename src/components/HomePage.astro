@@ -1,6 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { OMNIMON_VERSION, PUBLISHED_VERSION } from '../consts';
+import { OMNIMON_VERSION, PUBLISHED_DMG_SHA256, PUBLISHED_VERSION } from '../consts';
 import type { ConsentLocale } from '../lib/consent';
 import { HOME_SCREENSHOTS, HOME_SCREENSHOT_VERSION, homeCopy } from '../lib/home';
 import { assetToken } from '../lib/asset-token';
@@ -234,7 +234,8 @@ brew install --cask omnimon</code></pre>
 				</div>
 				<div class="min-w-0 rounded-3xl border p-6" style="border-color: var(--surface-border)">
 					<p class="text-sm uppercase tracking-[0.24em]" style="color: var(--text-faint)">{copy.shaKicker}</p>
-					<pre tabindex="0" class="terminal-panel mt-4 overflow-x-auto rounded-2xl p-4 text-sm leading-7"><code>shasum -a 256 OmniMon-6.8.1-macOS-Universal.dmg
+					<pre tabindex="0" class="terminal-panel mt-4 overflow-x-auto rounded-2xl p-4 text-sm leading-7"><code>shasum -a 256 OmniMon-{PUBLISHED_VERSION}-macOS-Universal.dmg
+# {PUBLISHED_DMG_SHA256}  OmniMon-{PUBLISHED_VERSION}-macOS-Universal.dmg
 cat SHA256SUMS.txt</code></pre>
 				</div>
 			</div>

@@ -89,9 +89,9 @@ describe('terminal contrast exemption', () => {
 });
 
 describe('release and preview blog post framing', () => {
-  test('v6.8.1 blog posts carry a release badge, not an unreleased preview badge', () => {
-    const en = src('pages/blog/v6-8-1-release.astro');
-    const es = src('pages/es/blog/v6-8-1-release-es.astro');
+  test('v6.8.2 blog posts carry a release badge, not an unreleased preview badge', () => {
+    const en = src('pages/blog/v6-8-2-release.astro');
+    const es = src('pages/es/blog/v6-8-2-release-es.astro');
     expect(en).toContain('>New release<');
     expect(en).not.toContain('>Preview<');
     expect(es).toContain('>Nuevo release<');
