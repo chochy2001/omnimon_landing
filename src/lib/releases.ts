@@ -14,22 +14,28 @@ export function buildReleaseSlug(version: string, locale: 'en' | 'es' = 'en'): s
 
 export const latestReleasePost: BlogPostPreview = {
   slug: buildReleaseSlug(OMNIMON_VERSION),
-  title: `OmniMon v${OMNIMON_VERSION}: Spanish UI Fixes & Patch Release`,
+  title: `OmniMon v${OMNIMON_VERSION}: Desktop stability and dependency updates`,
   date: RELEASE_DATE,
   summary:
-    'Rebuilt multiplatform installers carrying Spanish UI and network-alert orthography fixes, updated Cargo and desktop dependencies, and stricter CI Clippy and typecheck checks.',
+    'Updates desktop dependencies, restores the AI chat Send button after Cancel, and prevents duplicate desktop actions.',
 };
 
 export const latestReleasePostEs: BlogPostPreview = {
   slug: buildReleaseSlug(OMNIMON_VERSION, 'es'),
-  title: `OmniMon v${OMNIMON_VERSION}: Correcciones de Ortografía y Parche`,
+  title: `OmniMon v${OMNIMON_VERSION}: Estabilidad del escritorio y dependencias actualizadas`,
   date: RELEASE_DATE_ES,
   summary:
-    'Instaladores multiplataforma recompilados con correcciones de ortografía en español en la UI y alertas de red, dependencias actualizadas en Cargo y desktop, y checks más estrictos en CI.',
+    'Actualiza las dependencias del escritorio, reactiva el botón Enviar del chat de IA al cancelar y evita acciones duplicadas.',
 };
 
 const publishedEnglishPosts: BlogPostPreview[] = [
   latestReleasePost,
+  {
+    slug: 'v6-8-1-release',
+    title: 'OmniMon v6.8.1: Spanish UI Fixes & Patch Release',
+    date: '5 Nov 2026',
+    summary: 'Multiplatform installers with Spanish UI and network-alert text fixes, dependency updates, and stricter CI checks.',
+  },
   {
     slug: 'v6-8-0-release',
     title: 'OmniMon v6.8.0: Memory Guard for macOS',
@@ -69,6 +75,12 @@ const publishedEnglishPosts: BlogPostPreview[] = [
 
 const publishedSpanishPosts: BlogPostPreview[] = [
   latestReleasePostEs,
+  {
+    slug: 'v6-8-1-release-es',
+    title: 'OmniMon v6.8.1: Correcciones de Ortografía y Parche',
+    date: '5 Nov 2026',
+    summary: 'Instaladores multiplataforma con correcciones de ortografía, dependencias actualizadas y comprobaciones más estrictas en CI.',
+  },
   {
     slug: 'v6-8-0-release-es',
     title: 'OmniMon v6.8.0: Memory Guard para macOS',

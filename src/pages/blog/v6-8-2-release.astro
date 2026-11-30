@@ -1,0 +1,30 @@
+---
+import Layout from '../../layouts/Layout.astro';
+
+const title = 'OmniMon v6.8.2: Desktop stability and dependency updates';
+const description = 'OmniMon 6.8.2 updates desktop dependencies and fixes duplicate desktop actions and the AI chat Send button.';
+const releaseUrl = 'https://github.com/CAPDESIS/omnimon/releases/tag/v6.8.2';
+---
+
+<Layout title={`${title} | Blog`} description={description} lang="en">
+  <main class="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+    <article class="space-y-6">
+      <header class="space-y-4">
+        <div class="flex flex-wrap gap-3 text-sm">
+          <a href="/blog/" class="underline">&larr; Blog</a>
+          <a href="/es/blog/v6-8-2-release-es/" class="underline" lang="es">Leer en español</a>
+        </div>
+        <h1 class="section-title text-4xl font-black tracking-tight sm:text-5xl">{title}</h1>
+        <time class="muted text-sm" datetime="2026-11-30">30 Nov 2026</time>
+      </header>
+      <p>{description}</p>
+      <ul class="list-disc space-y-2 pl-6">
+        <li>The desktop app and its build tools use updated Tauri components. Linux builds include updated GLib.</li>
+        <li>The Send button is available immediately after cancelling an AI chat response.</li>
+        <li>Desktop dialogs and controls prevent duplicate actions.</li>
+      </ul>
+      <p>GitHub publishes signed installers for macOS, Windows, and Linux, plus <code>releases.json</code> and <code>SHA256SUMS.txt</code>.</p>
+      <p><a href={releaseUrl} class="underline">Download OmniMon v6.8.2 and verify its checksums</a></p>
+    </article>
+  </main>
+</Layout>
