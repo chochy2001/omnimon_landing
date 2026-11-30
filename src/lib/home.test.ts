@@ -75,8 +75,8 @@ describe('home copy', () => {
       expect(commands).not.toContain('omnimon monitor');
       expect(commands).not.toContain('omnimon audit --security');
     }
-    expect(page).toContain('omnimon tui --help');
-    expect(page).toContain('omnimon doctor --help');
+    expect(page).toContain('cargo run -p cli -- tui');
+    expect(page).toContain('cargo run -p cli -- doctor');
     expect(page).not.toContain('Starting security audit');
   });
 });
