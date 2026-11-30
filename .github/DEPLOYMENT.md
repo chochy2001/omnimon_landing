@@ -263,6 +263,6 @@ origen ya sirve.
 
 ## Referencia
 
-`/Users/jorge/Documents/Apps/CapdesisWebLanding/.github/workflows/deploy-hostinger-public.yml`
+`CAPDESIS/CapdesisWebLanding` (`.github/workflows/deploy-hostinger-public.yml`)
 es el workflow del que sale este modelo: es el unico de la flota que hoy
 sostiene paridad entre `main` y produccion.
