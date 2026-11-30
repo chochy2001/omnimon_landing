@@ -62,7 +62,7 @@ describe('home copy', () => {
       expect(copy.downloadLead).toContain(`v${PUBLISHED_VERSION}`);
     }
     const page = readFileSync(join(import.meta.dir, '../components/HomePage.astro'), 'utf8');
-    expect(page).toContain('version: {PUBLISHED_VERSION}');
+    expect(page).toContain('OmniMon {OMNIMON_VERSION}');
     expect(page).not.toContain('pre-release');
   });
 
@@ -77,6 +77,8 @@ describe('home copy', () => {
     }
     expect(page).toContain('cargo run -p cli -- tui');
     expect(page).toContain('cargo run -p cli -- doctor');
+    expect(page).toContain('cargo run -p cli -- status --format json');
+    expect(page).not.toContain('snapshotLine');
     expect(page).not.toContain('Starting security audit');
   });
 });

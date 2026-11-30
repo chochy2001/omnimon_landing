@@ -40,10 +40,6 @@ export type HomeCopy = {
   aiValue: string;
   snapshotKicker: string;
   snapshotCta: string;
-  snapshotLine2: string;
-  snapshotLine3: string;
-  snapshotLine4: string;
-  snapshotLine5: string;
   qaTitle: string;
   qaBody: string;
   cliTitle: string;
@@ -103,10 +99,6 @@ export const homeCopy: Record<ConsentLocale, HomeCopy> = {
     aiValue: 'Local o cloud según tu flujo',
     snapshotKicker: 'Vista del release',
     snapshotCta: 'Ver release',
-    snapshotLine2: 'desktop: ready',
-    snapshotLine3: 'security: privacy mode, signed releases, keyring delete-first',
-    snapshotLine4: 'macos: memory guard leftovers only, never Warp/Chrome/fseventsd',
-    snapshotLine5: 'alerts: zombie killer + evaluator state refactor',
     qaTitle: 'QA reforzado',
     qaBody: 'Cobertura, ramas críticas y regresiones bajo control.',
     cliTitle: 'CLI + GUI',
@@ -276,10 +268,6 @@ export const homeCopy: Record<ConsentLocale, HomeCopy> = {
     aiValue: 'Local or cloud, when you want it',
     snapshotKicker: 'Release snapshot',
     snapshotCta: 'View release',
-    snapshotLine2: 'desktop: ready',
-    snapshotLine3: 'security: privacy mode, signed releases, keyring delete-first',
-    snapshotLine4: 'macos: memory guard leftovers only, never Warp/Chrome/fseventsd',
-    snapshotLine5: 'alerts: zombie killer + evaluator state refactor',
     qaTitle: 'Hardened QA',
     qaBody: 'Coverage, critical paths, and regression checks stay on.',
     cliTitle: 'CLI + GUI',
