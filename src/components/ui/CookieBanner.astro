@@ -180,8 +180,11 @@
   function show(banner: Element | null) {
     if (!banner) return;
     banner.classList.remove('hidden');
-    const height = banner instanceof HTMLElement ? banner.offsetHeight : 0;
-    document.body.style.paddingBottom = height ? `${height}px` : '7rem';
+    requestAnimationFrame(() => {
+      if (banner.classList.contains('hidden')) return;
+      const height = banner instanceof HTMLElement ? banner.offsetHeight : 0;
+      document.body.style.paddingBottom = height ? `${height}px` : '7rem';
+    });
   }
 
   function applyStrings(banner: Element, locale: 'es' | 'en') {

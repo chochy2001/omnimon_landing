@@ -22,4 +22,15 @@ describe('canonical legal URL aliases', () => {
     expect(htaccess).toContain('RewriteRule ^en/?$ / [R=301,L]');
     expect(htaccess).toContain('ErrorDocument 404 /404.html');
   });
+
+  test('sets MIME types, compression, no-store HTML/version.json, and self-hosted CSP', () => {
+    expect(htaccess).toContain('AddType image/avif .avif');
+    expect(htaccess).toContain('AddType font/woff2 .woff2');
+    expect(htaccess).toContain('<IfModule mod_deflate.c>');
+    expect(htaccess).toContain('<IfModule mod_expires.c>');
+    expect(htaccess).toContain('<FilesMatch "^version\\.json$">');
+    expect(htaccess).toContain('Cache-Control "no-store, no-cache, must-revalidate, max-age=0, no-transform"');
+    expect(htaccess).not.toContain('fonts.googleapis.com');
+    expect(htaccess).not.toContain('fonts.gstatic.com');
+  });
 });

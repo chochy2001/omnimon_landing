@@ -77,7 +77,7 @@ const svg = `<?xml version="1.0" encoding="UTF-8"?>
 const outPath = resolve(publicDir, 'og.png');
 await sharp(Buffer.from(svg))
   .resize(W, H)
-  .png({ compressionLevel: 9 })
+  .png({ compressionLevel: 9, palette: true, effort: 10 })
   .toFile(outPath);
 console.log(`Generated ${outPath}`);
 console.log('OG image generated successfully.');
