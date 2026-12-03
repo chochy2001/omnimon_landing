@@ -34,10 +34,66 @@ ErrorDocument 404 /404.html
     Header always set Permissions-Policy "accelerometer=(), camera=(), microphone=(), geolocation=(), usb=()"
 
     # Content Security Policy
-    # Allowlist: self + PostHog analytics + Cloudflare Turnstile (not used
-    # on this site, but kept for future use) + Google Fonts (used for icon
-    # fonts). Tighten once PostHog EU/US host is confirmed in env.
-    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://us-assets.i.posthog.com https://eu-assets.i.posthog.com; connect-src 'self' https://us.i.posthog.com https://eu.i.posthog.com; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+    # Allowlist: self + PostHog analytics. Fonts are self-hosted in /fonts.
+    # Tighten once PostHog EU/US host is confirmed in env.
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://us-assets.i.posthog.com https://eu-assets.i.posthog.com; connect-src 'self' https://us.i.posthog.com https://eu.i.posthog.com; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+</IfModule>
+
+# MIME types missing on Hostinger Apache
+<IfModule mod_mime.c>
+    AddType image/avif .avif
+    AddType font/woff2 .woff2
+</IfModule>
+
+# Cache control & expiration
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/html "access plus 0 seconds"
+    ExpiresByType application/json "access plus 0 seconds"
+    ExpiresByType text/css "access plus 1 year"
+    ExpiresByType application/javascript "access plus 1 year"
+    ExpiresByType text/javascript "access plus 1 year"
+    ExpiresByType font/woff2 "access plus 1 year"
+    ExpiresByType font/woff "access plus 1 year"
+    ExpiresByType image/avif "access plus 7 days"
+    ExpiresByType image/webp "access plus 7 days"
+    ExpiresByType image/png "access plus 7 days"
+    ExpiresByType image/jpeg "access plus 7 days"
+    ExpiresByType image/svg+xml "access plus 7 days"
+    ExpiresByType image/x-icon "access plus 7 days"
+</IfModule>
+
+<IfModule mod_headers.c>
+    # HTML must never be stale-cached across deploys
+    <FilesMatch "\.(html|htm)$">
+        Header always set Cache-Control "no-store, no-cache, must-revalidate, max-age=0, no-transform"
+        Header always set Pragma "no-cache"
+        Header always set CDN-Cache-Control "no-store"
+        Header always unset Expires
+    </FilesMatch>
+
+    # Deploy parity marker must always reflect the live build
+    <FilesMatch "^version\.json$">
+        Header always set Cache-Control "no-store, no-cache, must-revalidate, max-age=0, no-transform"
+        Header always set Pragma "no-cache"
+        Header always set CDN-Cache-Control "no-store"
+        Header always unset Expires
+    </FilesMatch>
+
+    # Self-hosted immutable fonts and hashed /_astro/ bundles
+    <FilesMatch "\.(woff2?|css|js|mjs)$">
+        Header always set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+
+    # Public images use ?v= cache-busting query tokens
+    <FilesMatch "\.(avif|webp|png|jpe?g|svg|ico)$">
+        Header always set Cache-Control "public, max-age=604800"
+    </FilesMatch>
+</IfModule>
+
+# Gzip compression
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript application/json application/xml image/svg+xml
 </IfModule>
 
 # Force HTTPS

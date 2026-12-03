@@ -13,6 +13,14 @@ describe('first-party fonts', () => {
     expect(layout).not.toContain('fonts.gstatic.com');
   });
 
+  test('hero screenshot prioritizes LCP and built pages inline stylesheets', () => {
+    const home = src('components/HomePage.astro');
+    expect(home).toContain('fetchpriority="high"');
+    const builtHome = readFileSync(join(import.meta.dir, '../../dist/index.html'), 'utf8');
+    expect(builtHome).not.toMatch(/<link[^>]+rel=["']stylesheet["']/);
+    expect(builtHome).toContain('<style>');
+  });
+
   test('font-face rules point at self-hosted latin woff2 files', () => {
     const css = src('styles/global.css');
     const faces = [
