@@ -32,6 +32,15 @@ function htmlFiles(dir: string): string[] {
 // but not the landing repository itself (chochy2001/omnimon_landing).
 const OLD_OWNER_LINK = /(?:github\.com|githubusercontent\.com)\/chochy2001\/omnimon(?![\w-])/g;
 const NEW_OWNER_LINK = /(?:github\.com|githubusercontent\.com)\/CAPDESIS\/omnimon(?![\w-])/g;
+const RELEASE_POST_DATES = [
+  ['v6-8-2-release', '2026-11-30'],
+  ['v6-8-1-release', '2026-11-05'],
+  ['v6-8-0-release', '2026-10-26'],
+  ['v6-7-0-release', '2026-04-17'],
+  ['v6-6-0-release', '2026-03-17'],
+  ['v6-5-0-release', '2026-03-12'],
+  ['v6-4-1-release', '2026-03-11'],
+] as const;
 
 describe('served pages link the OmniMon repository at its current owner', () => {
   test('the site has been built', () => {
@@ -111,6 +120,35 @@ describe('served pages link the OmniMon repository at its current owner', () => 
       const prefix = locale === 'en' ? '' : 'es/';
       const post = readFileSync(join(distDir, prefix, 'blog', buildReleaseSlug('6.8.1', locale), 'index.html'), 'utf8');
       expect(post).toContain(`href="${release}"`);
+    }
+  });
+
+  test('release articles expose locale-aware BlogPosting metadata with their published dates', () => {
+    for (const locale of ['en', 'es'] as const) {
+      const prefix = locale === 'en' ? '' : 'es/';
+      for (const [englishSlug, publishedTime] of RELEASE_POST_DATES) {
+        const slug = locale === 'en' ? englishSlug : `${englishSlug}-es`;
+        const path = join(distDir, prefix, 'blog', slug, 'index.html');
+        const html = readFileSync(path, 'utf8');
+        const visibleDate = html.match(/<time\b[^>]*\bdatetime="([^"]+)"/)?.[1];
+        const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+        const jsonLdText = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
+
+        expect(visibleDate, `${locale} ${slug} visible publication date`).toBe(publishedTime);
+        expect(html, `${locale} ${slug} Open Graph type`).toContain('<meta property="og:type" content="article">');
+        expect(html, `${locale} ${slug} Open Graph date`).toContain(`<meta property="article:published_time" content="${publishedTime}">`);
+        expect(canonical, `${locale} ${slug} canonical URL`).toBeDefined();
+        expect(jsonLdText, `${locale} ${slug} JSON-LD`).toBeDefined();
+
+        const article = JSON.parse(jsonLdText!);
+        expect(article['@type']).toBe('BlogPosting');
+        expect(article.datePublished).toBe(publishedTime);
+        expect(article.url).toBe(canonical);
+        expect(article.mainEntityOfPage['@id']).toBe(canonical);
+        expect(article.inLanguage).toBe(locale);
+        expect(article.headline).toContain(`OmniMon v${englishSlug.slice(1, 6).replaceAll('-', '.')}`);
+        expect(article).not.toHaveProperty('author');
+      }
     }
   });
 });
