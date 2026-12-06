@@ -43,7 +43,7 @@ bash scripts/tests/version_json_test.sh
 ```
 omnimon_landing/
 ├── astro.config.mjs                # Astro + @tailwindcss/vite config (omnimon.com.mx)
-├── package.json                    # Scripts and dependencies (Astro 7.4.12, Tailwind 4.3.5)
+├── package.json                    # Scripts and dependency versions
 ├── public/                         # Static assets (favicon, fonts, images, .htaccess, robots.txt)
 ├── src/
 │   ├── consts.ts                   # OMNIMON_VERSION, PUBLISHED_VERSION, RELEASE_DATE
