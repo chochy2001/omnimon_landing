@@ -3,7 +3,6 @@ import Layout from '../../layouts/Layout.astro';
 import { PUBLISHED_VERSION } from '../../consts';
 
 const releaseUrl = 'https://github.com/CAPDESIS/omnimon/releases/latest';
-const installScriptUrl = 'https://raw.githubusercontent.com/CAPDESIS/omnimon/main/scripts/install-web.sh';
 ---
 
 <Layout
@@ -95,9 +94,9 @@ let alerts = evaluate_network_alerts(&amp;snap, prev, &amp;rules, &amp;history, 
 						<p class="text-sm uppercase tracking-[0.24em] text-sky-200">Windows</p>
 						<p class="mt-2 font-semibold text-white">MSI Installer</p>
 					</a>
-					<a href={installScriptUrl} target="_blank" rel="noreferrer" class="rounded-2xl border border-slate-700 bg-slate-900/40 p-5 text-center transition hover:border-orange-400/50">
+					<a href={releaseUrl} target="_blank" rel="noreferrer" class="rounded-2xl border border-slate-700 bg-slate-900/40 p-5 text-center transition hover:border-orange-400/50">
 						<p class="text-sm uppercase tracking-[0.24em] text-emerald-200">Linux</p>
-						<p class="mt-2 font-semibold text-white">.deb / .AppImage</p>
+						<p class="mt-2 font-semibold text-white">.deb / .AppImage / .rpm</p>
 					</a>
 				</div>
 				<p class="text-sm text-slate-400">Always verify downloads against <code>SHA256SUMS.txt</code> published in the GitHub release.</p>

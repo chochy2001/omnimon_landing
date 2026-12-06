@@ -64,6 +64,13 @@ describe('served pages link the OmniMon repository at its current owner', () => 
     expect(offenders).toEqual([]);
   });
 
+  test('served pages link published installers without routing through the legacy script', () => {
+    for (const page of pages) {
+      const html = readFileSync(page, 'utf8');
+      expect(html, relative(distDir, page)).not.toContain('raw.githubusercontent.com/CAPDESIS/omnimon/main/scripts/install-web.sh');
+    }
+  });
+
   test('the home page and release posts do link the repository at CAPDESIS', () => {
     for (const locale of ['en', 'es'] as const) {
       const prefix = locale === 'en' ? '' : 'es/';
@@ -80,7 +87,6 @@ describe('served pages link the OmniMon repository at its current owner', () => 
       ]) {
         expect(home).toContain(`https://github.com/CAPDESIS/omnimon/releases/download/v${PUBLISHED_VERSION}/${asset}`);
       }
-      expect(home).not.toContain('raw.githubusercontent.com/CAPDESIS/omnimon/main/scripts/install-web.sh');
     }
     const linked = pages.filter((page) => readFileSync(page, 'utf8').match(NEW_OWNER_LINK));
     // Home (en, es), every blog release post, and every page that uses the
