@@ -56,12 +56,23 @@ describe('served pages link the OmniMon repository at its current owner', () => 
   });
 
   test('the home page and release posts do link the repository at CAPDESIS', () => {
-    const home = readFileSync(join(distDir, 'index.html'), 'utf8');
-    expect(home).toContain('https://github.com/CAPDESIS/omnimon/releases/latest');
-    expect(home).toContain('https://github.com/CAPDESIS/omnimon#readme');
-    expect(home).toContain(
-      'https://raw.githubusercontent.com/CAPDESIS/omnimon/main/scripts/install-web.sh',
-    );
+    for (const locale of ['en', 'es'] as const) {
+      const prefix = locale === 'en' ? '' : 'es/';
+      const home = readFileSync(join(distDir, prefix, 'index.html'), 'utf8');
+      expect(home).toContain('https://github.com/CAPDESIS/omnimon/releases/latest');
+      expect(home).toContain('https://github.com/CAPDESIS/omnimon#readme');
+      for (const asset of [
+        `OmniMon-${PUBLISHED_VERSION}-macOS-Universal.dmg`,
+        `OmniMon-${PUBLISHED_VERSION}-Windows.msi`,
+        `OmniMon-${PUBLISHED_VERSION}-Linux.AppImage`,
+        `OmniMon-${PUBLISHED_VERSION}-Linux.deb`,
+        `OmniMon-${PUBLISHED_VERSION}-Linux.rpm`,
+        'SHA256SUMS.txt',
+      ]) {
+        expect(home).toContain(`https://github.com/CAPDESIS/omnimon/releases/download/v${PUBLISHED_VERSION}/${asset}`);
+      }
+      expect(home).not.toContain('raw.githubusercontent.com/CAPDESIS/omnimon/main/scripts/install-web.sh');
+    }
     const linked = pages.filter((page) => readFileSync(page, 'utf8').match(NEW_OWNER_LINK));
     // Home (en, es), every blog release post, and every page that uses the
     // shared layout header. A floor, not an equality, so new pages do not break it.

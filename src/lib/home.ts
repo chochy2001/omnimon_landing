@@ -208,8 +208,8 @@ export const homeCopy: Record<ConsentLocale, HomeCopy> = {
       },
       {
         platform: 'Linux',
-        name: 'Script + paquetes',
-        description: 'Usa el instalador web o descarga .deb, .rpm y .AppImage desde el release más reciente.',
+        name: 'AppImage portable',
+        description: 'Descarga el formato portable directamente desde el release oficial.',
         accent: 'text-emerald-200',
         sha256: 'Checksums SHA-256 publicados junto al .deb, .rpm y .AppImage',
       },
@@ -376,8 +376,8 @@ export const homeCopy: Record<ConsentLocale, HomeCopy> = {
       },
       {
         platform: 'Linux',
-        name: 'Script + packages',
-        description: 'Use the web installer or grab .deb, .rpm, and .AppImage from the latest release.',
+        name: 'Portable AppImage',
+        description: 'Download the portable format directly from the official release.',
         accent: 'text-emerald-200',
         sha256: 'SHA-256 checksums published next to the .deb, .rpm, and .AppImage',
       },
