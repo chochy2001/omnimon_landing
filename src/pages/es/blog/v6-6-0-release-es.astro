@@ -3,13 +3,12 @@ import Layout from '../../../layouts/Layout.astro';
 import { PUBLISHED_VERSION } from '../../../consts';
 
 const releaseUrl = 'https://github.com/CAPDESIS/omnimon/releases/latest';
-const installScriptUrl = 'https://raw.githubusercontent.com/CAPDESIS/omnimon/main/scripts/install-web.sh';
 ---
 
 <Layout
 	title="OmniMon v6.6.0: Tabs Nativos en Windows y Herramientas de Desarrollo | Blog"
 	description="OmniMon v6.6.0 agrega detección nativa de pestañas en Windows sin CDP, integración Bun, scripts automáticos de desarrollo, estabilidad CI mejorada y correcciones multiplataforma."
-	lang="es"
+	lang="es" article={{ publishedTime: '2026-03-17' }}
 >
 	<main class="mx-auto flex w-full max-w-3xl flex-col gap-12 px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
 		<article class="space-y-10">
@@ -21,7 +20,7 @@ const installScriptUrl = 'https://raw.githubusercontent.com/CAPDESIS/omnimon/mai
 				</div>
 				<h1 class="section-title text-4xl font-black tracking-tight text-white sm:text-5xl">OmniMon v6.6.0: Tabs Nativos en Windows y Herramientas de Desarrollo</h1>
 				<div class="flex items-center gap-4 text-sm text-slate-400">
-					<time>17 Mar 2026</time>
+					<time datetime="2026-03-17">17 Mar 2026</time>
 					<span class="rounded-full bg-orange-500/20 px-3 py-1 text-orange-200">Versión histórica</span>
 				</div>
 			</header>
@@ -61,7 +60,7 @@ const installScriptUrl = 'https://raw.githubusercontent.com/CAPDESIS/omnimon/mai
 					<li><strong class="text-white">Documentación de arquitectura.</strong> Revisada con descripción actualizada de la arquitectura y detalles precisos del stack.</li>
 				</ul>
 
-				<h2 class="text-2xl font-bold text-white">Descargar</h2>
+				<h2 class="text-2xl font-bold text-white">Descarga el último release publicado</h2>
 				<div class="grid gap-4 sm:grid-cols-3">
 					<a href={releaseUrl} target="_blank" rel="noreferrer" class="rounded-2xl border border-slate-700 bg-slate-900/40 p-5 text-center transition hover:border-orange-400/50">
 						<p class="text-sm uppercase tracking-[0.24em] text-orange-200">macOS</p>
@@ -71,9 +70,9 @@ const installScriptUrl = 'https://raw.githubusercontent.com/CAPDESIS/omnimon/mai
 						<p class="text-sm uppercase tracking-[0.24em] text-sky-200">Windows</p>
 						<p class="mt-2 font-semibold text-white">MSI Installer</p>
 					</a>
-					<a href={installScriptUrl} target="_blank" rel="noreferrer" class="rounded-2xl border border-slate-700 bg-slate-900/40 p-5 text-center transition hover:border-orange-400/50">
+					<a href={releaseUrl} target="_blank" rel="noreferrer" class="rounded-2xl border border-slate-700 bg-slate-900/40 p-5 text-center transition hover:border-orange-400/50">
 						<p class="text-sm uppercase tracking-[0.24em] text-emerald-200">Linux</p>
-						<p class="mt-2 font-semibold text-white">.deb / .AppImage</p>
+						<p class="mt-2 font-semibold text-white">.deb / .AppImage / .rpm</p>
 					</a>
 				</div>
 				<p class="text-sm text-slate-400">Siempre verifica las descargas contra <code>SHA256SUMS.txt</code> publicado en el release de GitHub.</p>

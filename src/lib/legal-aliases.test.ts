@@ -23,6 +23,12 @@ describe('canonical legal URL aliases', () => {
     expect(htaccess).toContain('ErrorDocument 404 /404.html');
   });
 
+  test('redirects www to the apex and preserves the request path and query', () => {
+    expect(htaccess).toContain('RewriteCond %{HTTP_HOST} ^www\\.omnimon\\.com\\.mx$ [NC]');
+    expect(htaccess).toContain('RewriteRule ^ https://omnimon.com.mx%{REQUEST_URI} [R=301,L]');
+    expect(htaccess).not.toContain('[QSD]');
+  });
+
   test('sets MIME types, compression, no-store HTML/version.json, and self-hosted CSP', () => {
     expect(htaccess).toContain('AddType image/avif .avif');
     expect(htaccess).toContain('AddType font/woff2 .woff2');

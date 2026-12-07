@@ -1,6 +1,11 @@
 RewriteEngine On
 RewriteBase /
 
+# Canonical host. The rewrite target keeps the full request path and, because
+# it does not replace the query string, Apache preserves the original query.
+RewriteCond %{HTTP_HOST} ^www\.omnimon\.com\.mx$ [NC]
+RewriteRule ^ https://omnimon.com.mx%{REQUEST_URI} [R=301,L]
+
 # English home is `/`. The old `/en` alias must not hit Hostinger's generic 404.
 RewriteRule ^en/?$ / [R=301,L]
 

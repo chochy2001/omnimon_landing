@@ -13,9 +13,13 @@ const { locale } = Astro.props;
 const copy = homeCopy[locale];
 const releaseUrl = `https://github.com/CAPDESIS/omnimon/releases/tag/v${PUBLISHED_VERSION}`;
 const macosDmg = `OmniMon-${PUBLISHED_VERSION}-macOS-Universal.dmg`;
+const releaseAssetUrl = (asset: string) => `https://github.com/CAPDESIS/omnimon/releases/download/v${PUBLISHED_VERSION}/${asset}`;
+const linuxAppImageUrl = releaseAssetUrl(`OmniMon-${PUBLISHED_VERSION}-Linux.AppImage`);
+const linuxDebUrl = releaseAssetUrl(`OmniMon-${PUBLISHED_VERSION}-Linux.deb`);
+const linuxRpmUrl = releaseAssetUrl(`OmniMon-${PUBLISHED_VERSION}-Linux.rpm`);
+const checksumsUrl = releaseAssetUrl('SHA256SUMS.txt');
 const docsUrl = 'https://github.com/CAPDESIS/omnimon#readme';
 const sponsorUrl = 'https://github.com/sponsors/chochy2001';
-const installScriptUrl = 'https://raw.githubusercontent.com/CAPDESIS/omnimon/main/scripts/install-web.sh';
 ---
 
 <Layout title={copy.title} description={copy.description} lang={locale}>
@@ -218,7 +222,7 @@ cargo run -p cli -- status --format json</code></pre>
 
 			<div class="mt-8 grid min-w-0 gap-4 lg:grid-cols-3">
 				{copy.artifacts.map((artifact) => (
-					<a href={artifact.platform === 'Linux' ? installScriptUrl : releaseUrl} target="_blank" rel="noreferrer" class="min-w-0 rounded-3xl border p-6 text-left transition hover:border-orange-400/50" style="border-color: var(--surface-border); background: color-mix(in srgb, var(--bg-base) 55%, transparent)">
+					<a href={artifact.platform === 'macOS' ? releaseAssetUrl(macosDmg) : artifact.platform === 'Windows' ? releaseAssetUrl(`OmniMon-${PUBLISHED_VERSION}-Windows.msi`) : linuxAppImageUrl} target="_blank" rel="noreferrer" class="min-w-0 rounded-3xl border p-6 text-left transition hover:border-orange-400/50" style="border-color: var(--surface-border); background: color-mix(in srgb, var(--bg-base) 55%, transparent)">
 						<p class={`text-sm uppercase tracking-[0.24em] ${artifact.accent}`}>{artifact.platform}</p>
 						<h3 class="mt-3 text-xl font-semibold">{artifact.name}</h3>
 						<p class="muted mt-2 text-sm leading-7">{artifact.description}</p>
@@ -239,6 +243,16 @@ brew install --cask omnimon</code></pre>
 				<pre tabindex="0" class="terminal-panel mt-4 overflow-x-auto rounded-2xl p-4 text-sm leading-7"><code>shasum -a 256 {macosDmg}
 cat SHA256SUMS.txt</code></pre>
 				</div>
+			</div>
+
+			<div class="mt-4 rounded-3xl border p-6" style="border-color: var(--surface-border); background: color-mix(in srgb, var(--bg-base) 55%, transparent)">
+				<h3 class="font-semibold">{locale === 'es' ? 'Linux: elige el formato de tu distribución' : 'Linux: choose your distribution format'}</h3>
+				<div class="mt-3 flex flex-wrap gap-3 text-sm">
+					<a class="rounded-full border px-4 py-2 transition hover:border-orange-400/50" style="border-color: var(--surface-border)" href={linuxDebUrl} target="_blank" rel="noreferrer">.deb · {locale === 'es' ? 'Debian / Ubuntu' : 'Debian / Ubuntu'}</a>
+					<a class="rounded-full border px-4 py-2 transition hover:border-orange-400/50" style="border-color: var(--surface-border)" href={linuxRpmUrl} target="_blank" rel="noreferrer">.rpm · Fedora / RHEL / openSUSE</a>
+					<a class="rounded-full border px-4 py-2 transition hover:border-orange-400/50" style="border-color: var(--surface-border)" href={linuxAppImageUrl} target="_blank" rel="noreferrer">AppImage · {locale === 'es' ? 'portable' : 'portable'}</a>
+				</div>
+				<p class="muted mt-3 text-sm">{locale === 'es' ? 'Los checksums de esta versión están disponibles en ' : 'Checksums for this release are available in '}<a class="underline" href={checksumsUrl} target="_blank" rel="noreferrer">SHA256SUMS.txt</a>.</p>
 			</div>
 
 			<div class="mt-6 rounded-3xl border border-orange-400/20 bg-orange-500/10 p-6 text-sm leading-7 text-orange-950 dark:text-orange-50">
