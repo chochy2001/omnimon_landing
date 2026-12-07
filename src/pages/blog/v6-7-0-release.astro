@@ -3,13 +3,12 @@ import Layout from '../../layouts/Layout.astro';
 import { PUBLISHED_VERSION } from '../../consts';
 
 const releaseUrl = 'https://github.com/CAPDESIS/omnimon/releases/latest';
-const installScriptUrl = 'https://raw.githubusercontent.com/CAPDESIS/omnimon/main/scripts/install-web.sh';
 ---
 
 <Layout
 	title="OmniMon v6.7.0: Zombie Killer & AI Safety Hardening | Blog"
 	description="Pre-release preview of OmniMon v6.7.0: the Zombie Killer engine, AI privacy mode with stable pseudonymous redaction, a daily AI budget, keyring hardening, a DPI transparency badge, and a breaking refactor of the network-alerts evaluator state."
-	lang="en"
+	lang="en" article={{ publishedTime: '2026-04-17' }}
 >
 	<main class="mx-auto flex w-full max-w-3xl flex-col gap-12 px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
 		<article class="space-y-10">
@@ -21,7 +20,7 @@ const installScriptUrl = 'https://raw.githubusercontent.com/CAPDESIS/omnimon/mai
 				</div>
 				<h1 class="section-title text-4xl font-black tracking-tight text-white sm:text-5xl">OmniMon v6.7.0: Zombie Killer &amp; AI Safety Hardening</h1>
 				<div class="flex items-center gap-4 text-sm text-slate-400">
-					<time>17 Apr 2026</time>
+					<time datetime="2026-04-17">17 Apr 2026</time>
 					<span class="rounded-full bg-orange-500/20 px-3 py-1 text-orange-200">Preview</span>
 				</div>
 			</header>
@@ -95,9 +94,9 @@ let alerts = evaluate_network_alerts(&amp;snap, prev, &amp;rules, &amp;history, 
 						<p class="text-sm uppercase tracking-[0.24em] text-sky-200">Windows</p>
 						<p class="mt-2 font-semibold text-white">MSI Installer</p>
 					</a>
-					<a href={installScriptUrl} target="_blank" rel="noreferrer" class="rounded-2xl border border-slate-700 bg-slate-900/40 p-5 text-center transition hover:border-orange-400/50">
+					<a href={releaseUrl} target="_blank" rel="noreferrer" class="rounded-2xl border border-slate-700 bg-slate-900/40 p-5 text-center transition hover:border-orange-400/50">
 						<p class="text-sm uppercase tracking-[0.24em] text-emerald-200">Linux</p>
-						<p class="mt-2 font-semibold text-white">.deb / .AppImage</p>
+						<p class="mt-2 font-semibold text-white">.deb / .AppImage / .rpm</p>
 					</a>
 				</div>
 				<p class="text-sm text-slate-400">Always verify downloads against <code>SHA256SUMS.txt</code> published in the GitHub release.</p>

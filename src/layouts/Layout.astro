@@ -8,12 +8,14 @@ import CookieBanner from '../components/ui/CookieBanner.astro';
 import { legalHref, legalLinkLabel } from '../lib/legal';
 import { CONSENT_STRINGS, type ConsentLocale } from '../lib/consent';
 import { blogHref, chromeCopy, homeHref, localeFromPath, switchLocalePath } from '../lib/locale';
+import { serializeJsonLd } from '../lib/jsonld';
 
 interface Props {
 	title: string;
 	description?: string;
 	lang?: ConsentLocale;
 	noindex?: boolean;
+	article?: { publishedTime: string };
 }
 
 const {
@@ -21,6 +23,7 @@ const {
 	description = `OmniMon: observabilidad, seguridad activa y asistentes de IA para macOS, Windows y Linux.`,
 	lang = localeFromPath(Astro.url.pathname),
 	noindex = false,
+	article,
 } = Astro.props;
 const copy = chromeCopy[lang];
 const canonicalUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).toString() : Astro.url.href;
@@ -41,6 +44,19 @@ const sponsorUrl = 'https://github.com/sponsors/chochy2001';
 const buildSha = import.meta.env.PUBLIC_BUILD_SHA || 'dev';
 const skipLabel = lang === 'en' ? 'Skip to content' : 'Saltar al contenido';
 const cookiePrefsLabel = CONSENT_STRINGS[lang].prefsTitle;
+const articleJson = article
+	? serializeJsonLd({
+		'@context': 'https://schema.org',
+		'@type': 'BlogPosting',
+		headline: title.replace(/\s*\|\s*Blog$/, ''),
+		description,
+		datePublished: article.publishedTime,
+		url: canonicalUrl,
+		mainEntityOfPage: { '@type': 'WebPage', '@id': canonicalUrl },
+		image: Astro.site ? new URL('/og.png', Astro.site).toString() : '/og.png',
+		inLanguage: lang,
+	})
+	: null;
 ---
 
 <!doctype html>
@@ -86,7 +102,8 @@ const cookiePrefsLabel = CONSENT_STRINGS[lang].prefsTitle;
 		<link rel="apple-touch-icon" href={`/apple-touch-icon.png?v=${buildSha}`} />
 		<meta name="generator" content={Astro.generator} />
 		<meta name="omnimon-build" content={buildSha} />
-		<meta property="og:type" content="website" />
+		<meta property="og:type" content={article ? 'article' : 'website'} />
+		{article && <meta property="article:published_time" content={article.publishedTime} />}
 		<meta property="og:title" content={title} />
 		<meta property="og:description" content={description} />
 		<meta property="og:url" content={canonicalUrl} />
@@ -97,6 +114,7 @@ const cookiePrefsLabel = CONSENT_STRINGS[lang].prefsTitle;
 		<meta name="twitter:card" content="summary_large_image" />
 		<meta name="twitter:title" content={title} />
 		<meta name="twitter:description" content={description} />
+		{articleJson && <script type="application/ld+json" set:html={articleJson}></script>}
 		<title>{title}</title>
 
 		<PostHogInit />

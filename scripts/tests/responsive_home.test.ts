@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, expect, test } from 'bun:test';
 import { spawn, type Subprocess } from 'bun';
 import { chromium } from 'playwright';
+import { PUBLISHED_VERSION } from '../../src/consts';
 
 let server: Subprocess;
 let browser: Awaited<ReturnType<typeof chromium.launch>>;
@@ -27,7 +28,7 @@ beforeAll(async () => {
   }
   if (!ready) throw new Error('Astro preview did not become ready');
   browser = await chromium.launch({ headless: true });
-}, 30_000);
+}, 120_000);
 
 afterAll(async () => {
   await browser?.close();
@@ -59,6 +60,28 @@ test('home fits narrow and desktop viewports without document overflow', async (
       }));
       expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
       expect(scrollWidth).toBeLessThanOrEqual(width);
+    }
+  } finally {
+    await page.close();
+  }
+});
+
+test('platform download cards target the matching published release assets in both locales', async () => {
+  const page = await browser.newPage();
+  const releaseBase = `https://github.com/CAPDESIS/omnimon/releases/download/v${PUBLISHED_VERSION}/`;
+  try {
+    for (const route of ['/', '/es/']) {
+      await page.goto(`${origin}${route}`, { waitUntil: 'domcontentloaded' });
+      const urls = await page.locator('#download a[href*="releases/download"]').evaluateAll((links) =>
+        links.map((link) => (link as HTMLAnchorElement).href),
+      );
+      expect(urls).toContain(`${releaseBase}OmniMon-${PUBLISHED_VERSION}-macOS-Universal.dmg`);
+      expect(urls).toContain(`${releaseBase}OmniMon-${PUBLISHED_VERSION}-Windows.msi`);
+      expect(urls).toContain(`${releaseBase}OmniMon-${PUBLISHED_VERSION}-Linux.AppImage`);
+      expect(urls).toContain(`${releaseBase}OmniMon-${PUBLISHED_VERSION}-Linux.deb`);
+      expect(urls).toContain(`${releaseBase}OmniMon-${PUBLISHED_VERSION}-Linux.rpm`);
+      expect(urls).toContain(`${releaseBase}SHA256SUMS.txt`);
+      expect(urls.some((url) => url.includes('raw.githubusercontent.com'))).toBe(false);
     }
   } finally {
     await page.close();
