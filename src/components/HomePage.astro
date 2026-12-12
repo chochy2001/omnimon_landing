@@ -23,59 +23,31 @@ const sponsorUrl = 'https://github.com/sponsors/chochy2001';
 ---
 
 <Layout title={copy.title} description={copy.description} lang={locale}>
-	<main class="mx-auto flex w-full max-w-7xl flex-col gap-20 px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-		<section class="grid-noise glass-panel relative overflow-hidden rounded-[2rem] px-5 py-10 sm:px-10 sm:py-14 lg:px-12 lg:py-16">
-			<div class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-cyan-300/50 to-transparent"></div>
-			<div class="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-12">
-				<div class="space-y-8">
-					<div class="inline-flex max-w-full flex-wrap items-center gap-3 rounded-full border border-cyan-400/20 bg-[color-mix(in_srgb,var(--bg-base)_55%,transparent)] px-4 py-2 text-sm" style="color: var(--text-soft)">
-						<span class="rounded-full bg-orange-500/20 px-2 py-1 text-orange-500 dark:text-orange-200">{copy.badgeNew}</span>
-						<span class="font-mono text-cyan-600 dark:text-cyan-200">{copy.versionWord} {OMNIMON_VERSION}</span>
-						<span aria-hidden="true">|</span>
-						<span>{copy.releaseWord} {copy.releaseDate}</span>
-					</div>
-
-					<div class="space-y-5">
-						<h1 class="section-title max-w-3xl text-4xl font-black leading-[1.08] tracking-tight sm:text-5xl xl:text-6xl">
-							{copy.h1}
-						</h1>
-						<p class="muted max-w-2xl text-lg leading-8 sm:text-xl">
-							{copy.lead}
-						</p>
-					</div>
-
-					<div class="flex flex-col gap-4 sm:flex-row">
-						<a href="#download" class="inline-flex items-center justify-center rounded-full bg-orange-500 px-7 py-3.5 font-semibold text-slate-950 transition hover:bg-orange-400">
-							{copy.ctaDownload}
-						</a>
-						<a href={docsUrl} target="_blank" rel="noreferrer" class="inline-flex items-center justify-center rounded-full border px-7 py-3.5 font-semibold transition hover:border-cyan-400/40" style="border-color: var(--surface-border); color: var(--text-main)">
-							{copy.ctaDocs}
-						</a>
-						<a href={sponsorUrl} target="_blank" rel="noreferrer" class="inline-flex items-center justify-center rounded-full border border-orange-300/40 bg-orange-500/10 px-7 py-3.5 font-semibold text-orange-700 transition hover:border-orange-200/60 hover:bg-orange-500/20 dark:text-orange-100">
-							{copy.ctaSponsors}
-						</a>
-					</div>
-
-					<div class="grid gap-3 text-sm sm:grid-cols-3" style="color: var(--text-soft)">
-						<div class="rounded-2xl border p-4" style="border-color: var(--surface-border); background: color-mix(in srgb, var(--bg-base) 60%, transparent)">
-							<p class="text-xs uppercase tracking-[0.24em]" style="color: var(--text-faint)">{copy.platformsKicker}</p>
-							<p class="mt-2 font-semibold" style="color: var(--text-main)">{copy.platformsValue}</p>
-						</div>
-						<div class="rounded-2xl border p-4" style="border-color: var(--surface-border); background: color-mix(in srgb, var(--bg-base) 60%, transparent)">
-							<p class="text-xs uppercase tracking-[0.24em]" style="color: var(--text-faint)">{copy.securityKicker}</p>
-							<p class="mt-2 font-semibold" style="color: var(--text-main)">{copy.securityValue}</p>
-						</div>
-						<div class="rounded-2xl border p-4" style="border-color: var(--surface-border); background: color-mix(in srgb, var(--bg-base) 60%, transparent)">
-							<p class="text-xs uppercase tracking-[0.24em]" style="color: var(--text-faint)">{copy.aiKicker}</p>
-							<p class="mt-2 font-semibold" style="color: var(--text-main)">{copy.aiValue}</p>
-						</div>
-					</div>
+	<main class="mx-auto flex w-full max-w-7xl flex-col gap-14 px-4 py-8 sm:gap-20 sm:px-6 lg:px-8 lg:py-14">
+		<section class="grid min-w-0 items-center gap-8 lg:grid-cols-[0.84fr_1.16fr] xl:gap-10" aria-labelledby="hero-heading">
+			<div class="min-w-0">
+				<a href={releaseUrl} class="kicker inline-flex min-h-11 items-center gap-3 font-mono text-sm font-semibold hover:underline">
+					<svg width="48" height="24" viewBox="0 0 48 24" aria-hidden="true">
+						<path d="M1 13h9l4-6 5 14 6-19 5 14 3-6 3 3h11" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2.5"/>
+					</svg>
+					OmniMon {OMNIMON_VERSION}
+					<span aria-hidden="true">↗</span>
+				</a>
+				<h1 id="hero-heading" class="section-title mt-3 text-[clamp(2.45rem,5.3vw,4.4rem)] leading-[1.04] font-black tracking-tight">
+					{copy.h1}
+				</h1>
+				<p class="muted mt-5 max-w-xl text-lg leading-relaxed">{copy.lead}</p>
+				<div class="mt-7 flex flex-wrap gap-3 text-sm font-semibold sm:text-base lg:text-sm xl:text-base">
+					<a href="#download" class="action rounded-full bg-orange-500 text-slate-950 transition hover:bg-orange-400">{copy.ctaDownload}</a>
+					<a href={docsUrl} target="_blank" rel="noreferrer" class="action rounded-full border transition hover:underline" style="border-color: var(--surface-border)">{copy.ctaDocs}</a>
 				</div>
+				<p class="muted mt-4 text-sm">{copy.platformsValue} · MIT</p>
+			</div>
 
-				<figure class="min-w-0">
-				<div class="screenshot-frame">
-					<picture>
-					<source srcset={`/omnimon-screenshot.avif?v=${assetToken('omnimon-screenshot.avif')}`} type="image/avif" />
+			<figure class="min-w-0">
+				<a href={`/omnimon-screenshot.webp?v=${assetToken('omnimon-screenshot.webp')}`} class="monitor-stage grid-noise block cursor-zoom-in rounded-2xl">
+					<picture class="screenshot-frame block">
+						<source srcset={`/omnimon-screenshot.avif?v=${assetToken('omnimon-screenshot.avif')}`} type="image/avif" />
 						<source srcset={`/omnimon-screenshot.webp?v=${assetToken('omnimon-screenshot.webp')}`} type="image/webp" />
 						<img
 							src={`/omnimon-screenshot.png?v=${assetToken('omnimon-screenshot.png')}`}
@@ -87,77 +59,52 @@ const sponsorUrl = 'https://github.com/sponsors/chochy2001';
 							fetchpriority="high"
 						/>
 					</picture>
-				</div>
-				<figcaption class="muted mt-3 text-sm">{locale === 'es' ? `OmniMon ${HOME_SCREENSHOT_VERSION}. App real, datos ficticios de demostración.` : `OmniMon ${HOME_SCREENSHOT_VERSION}. Real app, fictional demo data.`}</figcaption>
-				</figure>
-			</div>
+					<span class="mt-3 flex items-center justify-between gap-2 text-sm">
+						<span class="muted">{HOME_SCREENSHOTS[0][locale].title}</span>
+						<span class="kicker text-right font-semibold">{locale === 'es' ? 'Ampliar captura' : 'Enlarge screenshot'} <span aria-hidden="true">⤢</span></span>
+					</span>
+				</a>
+				<figcaption class="muted mt-3 text-center text-sm">
+					OmniMon {HOME_SCREENSHOT_VERSION}. {locale === 'es' ? 'Aplicación real con datos ficticios.' : 'Real app with fictional data.'}
+				</figcaption>
+			</figure>
 		</section>
 
 		<section aria-labelledby="screenshots-title" class="min-w-0 space-y-6">
-			<div class="space-y-3">
-				<h2 id="screenshots-title" class="section-title text-3xl font-bold">{locale === 'es' ? `Dentro de OmniMon ${HOME_SCREENSHOT_VERSION}` : `Inside OmniMon ${HOME_SCREENSHOT_VERSION}`}</h2>
-				<p class="muted">{locale === 'es' ? 'Capturas de la app nativa en macOS. Todos los datos son ficticios; no se capturaron paquetes ni se ejecutaron acciones sobre procesos.' : 'Native macOS app screenshots. All data is fictional; no packets were captured and no process actions were executed.'}</p>
+			<div class="space-y-2">
+				<p class="kicker text-sm font-semibold uppercase tracking-[0.18em]">{locale === 'es' ? 'Guía visual' : 'Visual guide'}</p>
+				<h2 id="screenshots-title" class="section-title text-3xl font-bold sm:text-4xl">{locale === 'es' ? 'Tres vistas para investigar un problema' : 'Three views for tracking down an issue'}</h2>
+				<p class="muted">{locale === 'es' ? 'Amplía cada captura para explorar la app de macOS con datos ficticios.' : 'Open any screenshot to explore the macOS app with fictional data.'}</p>
 			</div>
-			<div class="grid min-w-0 gap-6 lg:grid-cols-2">
+			<div class="grid min-w-0 gap-7 md:grid-cols-3">
 				{HOME_SCREENSHOTS.slice(1).map((shot) => (
-					<figure class="min-w-0 space-y-3">
-						<a href={shot.src} class="screenshot-frame block" aria-label={shot[locale].alt}>
+					<figure class="min-w-0 space-y-4">
+						<a href={shot.src} class="screenshot-frame preview block cursor-zoom-in">
 							<img src={shot.src} alt={shot[locale].alt} width={shot.width} height={shot.height} loading="lazy" decoding="async" />
 						</a>
-						<figcaption class="muted text-sm">{shot[locale].caption}</figcaption>
+						<figcaption>
+							<h3 class="text-xl font-semibold">{shot[locale].title}</h3>
+							<p class="muted mt-2 leading-relaxed">{shot[locale].caption}</p>
+						</figcaption>
 					</figure>
 				))}
 			</div>
 		</section>
 
-		<section aria-label={copy.snapshotKicker} class="mx-auto w-full max-w-4xl">
-			<div class="glass-panel rounded-[1.75rem] p-5">
-				<div class="mb-4 flex items-center justify-between gap-3">
-					<div>
-						<p class="text-xs uppercase tracking-[0.28em] kicker">{copy.snapshotKicker}</p>
-						<h2 class="mt-2 text-2xl font-bold">OmniMon {OMNIMON_VERSION}</h2>
-					</div>
-					<a href={releaseUrl} target="_blank" rel="noreferrer" class="rounded-full border border-cyan-400/20 px-3 py-1 text-sm text-cyan-700 transition hover:border-cyan-400/40 dark:text-cyan-200">{copy.snapshotCta}</a>
-				</div>
-				<div class="mt-5 grid gap-3 text-sm sm:grid-cols-2" style="color: var(--text-soft)">
-					<div class="rounded-2xl border p-4" style="border-color: var(--surface-border)">
-						<p style="color: var(--text-main)">{copy.qaTitle}</p>
-						<p class="mt-1">{copy.qaBody}</p>
-					</div>
-					<div class="rounded-2xl border p-4" style="border-color: var(--surface-border)">
-						<p style="color: var(--text-main)">{copy.cliTitle}</p>
-						<p class="mt-1">{copy.cliBody}</p>
-					</div>
-				</div>
+		<section class="grid min-w-0 gap-8 border-y py-10 lg:grid-cols-[1fr_2fr]" style="border-color: var(--surface-border)" aria-label={copy.snapshotKicker}>
+			<div>
+				<p class="kicker font-mono text-sm font-semibold">{copy.releaseKicker} · {copy.releaseDate}</p>
+				<h2 class="section-title mt-3 text-3xl font-bold">{copy.releaseH2}</h2>
+				<a class="kicker mt-3 inline-flex min-h-11 items-center gap-2 underline underline-offset-4" href={releaseUrl}>{copy.snapshotCta} <span aria-hidden="true">↗</span></a>
 			</div>
-		</section>
-
-		<section class="space-y-8">
-			<div class="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-				<div>
-					<p class="kicker text-sm uppercase tracking-[0.24em]">{copy.releaseKicker}</p>
-					<h2 class="section-title mt-2 text-3xl font-bold sm:text-4xl">{copy.releaseH2}</h2>
-				</div>
-				<p class="muted max-w-2xl">{copy.releaseLead}</p>
-			</div>
-
-			<div class="grid gap-5 lg:grid-cols-2 xl:grid-cols-4">
+			<div class="grid gap-6 sm:grid-cols-2">
 				{copy.highlights.map((item) => (
-					<article class="glass-panel rounded-3xl p-6 transition hover:-translate-y-1">
-						<h3 class="text-xl font-semibold">{item.title}</h3>
-						<p class="muted mt-3 text-sm leading-7">{item.description}</p>
+					<article>
+						<h3 class="text-lg font-semibold">{item.title}</h3>
+						<p class="muted mt-2 leading-relaxed">{item.description}</p>
 					</article>
 				))}
 			</div>
-		</section>
-
-		<section class="grid gap-6 lg:grid-cols-3">
-			{copy.pillars.map((pillar) => (
-				<article class="rounded-3xl border p-7 transition hover:border-cyan-400/30" style="border-color: var(--surface-border); background: color-mix(in srgb, var(--bg-elevated) 70%, transparent)">
-					<p class={`text-sm uppercase tracking-[0.24em] ${pillar.accent}`}>{pillar.title}</p>
-					<p class="muted mt-4 text-lg leading-8">{pillar.description}</p>
-				</article>
-			))}
 		</section>
 
 		<section class="glass-panel overflow-hidden rounded-[2rem]">
@@ -168,7 +115,7 @@ const sponsorUrl = 'https://github.com/sponsors/chochy2001';
 					<div class="muted mt-8 space-y-6 text-sm leading-7">
 						{copy.flowItems.map((item) => (
 							<div>
-								<h3 class="font-semibold" style="color: var(--text-main)">{item.title}</h3>
+								<h3 class="font-mono font-semibold" style="color: var(--text-main)">{item.title}</h3>
 								<p class="mt-1">{item.description}</p>
 							</div>
 						))}
@@ -182,83 +129,64 @@ const sponsorUrl = 'https://github.com/sponsors/chochy2001';
 						<div class="h-3 w-3 rounded-full bg-emerald-400"></div>
 					</div>
 					<p class="mb-3 text-sm text-slate-300">
-						{locale === 'es' ? `En el código fuente de v${PUBLISHED_VERSION}, ejecuta:` : `From the v${PUBLISHED_VERSION} source checkout, run:`}
+						{locale === 'es' ? `Ejemplos para el código fuente de v${PUBLISHED_VERSION}` : `Examples for the v${PUBLISHED_VERSION} source tree`}
 					</p>
 					<pre tabindex="0" class="overflow-x-auto rounded-2xl border border-white/10 bg-black/40 p-5 text-sm leading-7 text-slate-300"><code>cd v4
 cargo run -p cli -- tui
 cargo run -p cli -- doctor
 cargo run -p cli -- status --format json</code></pre>
-					<a class="mt-3 inline-block text-sm underline" href={`https://github.com/CAPDESIS/omnimon/blob/v${PUBLISHED_VERSION}/README.md#build-from-source`}>
+					<a class="mt-3 inline-block text-sm text-slate-300 underline" href={`https://github.com/CAPDESIS/omnimon/blob/v${PUBLISHED_VERSION}/README.md#build-from-source`}>
 						{locale === 'es' ? 'Preparar el entorno de compilación' : 'Set up the build environment'}
 					</a>
 				</div>
 			</div>
 		</section>
 
-		<section class="glass-panel rounded-[2rem] px-6 py-10 sm:px-8 lg:px-10">
-			<div class="flex flex-col gap-4 text-center">
-				<p class="kicker text-sm uppercase tracking-[0.24em]">{copy.tutorialKicker}</p>
-				<h2 class="section-title text-3xl font-bold sm:text-4xl">{copy.tutorialH2}</h2>
-				<p class="muted mx-auto max-w-3xl">{copy.tutorialLead}</p>
-			</div>
-
-			<div class="mt-8 grid gap-4 lg:grid-cols-4">
-				{copy.tutorial.map((item) => (
-					<article class="rounded-3xl border p-6 text-left" style="border-color: var(--surface-border); background: color-mix(in srgb, var(--bg-base) 55%, transparent)">
-						<p class="text-sm uppercase tracking-[0.24em] text-cyan-600 dark:text-cyan-200">{locale === 'es' ? 'Paso' : 'Step'} {item.step}</p>
-						<h3 class="mt-3 text-xl font-semibold">{item.title}</h3>
-						<p class="muted mt-3 text-sm leading-7">{item.description}</p>
-					</article>
-				))}
-			</div>
-		</section>
-
-		<section id="download" class="glass-panel rounded-[2rem] px-6 py-10 sm:px-8 lg:px-10">
+		<section id="download" class="glass-panel min-w-0 scroll-mt-24 rounded-[2rem] px-4 py-8 sm:px-8 lg:px-10">
 			<div class="flex flex-col gap-4 text-center">
 				<p class="kicker text-sm uppercase tracking-[0.24em]">{copy.downloadKicker}</p>
 				<h2 class="section-title text-3xl font-bold sm:text-4xl">{copy.downloadH2}</h2>
 				<p class="muted mx-auto max-w-3xl">{copy.downloadLead}</p>
 			</div>
 
+			<p class="muted mt-3 text-center text-sm">{locale === 'es' ? 'Consulta los valores en ' : 'Checksums for this release are available in '}<a class="underline" href={checksumsUrl} target="_blank" rel="noreferrer">SHA256SUMS.txt</a>.</p>
+
 			<div class="mt-8 grid min-w-0 gap-4 lg:grid-cols-3">
 				{copy.artifacts.map((artifact) => (
-					<a href={artifact.platform === 'macOS' ? releaseAssetUrl(macosDmg) : artifact.platform === 'Windows' ? releaseAssetUrl(`OmniMon-${PUBLISHED_VERSION}-Windows.msi`) : linuxAppImageUrl} target="_blank" rel="noreferrer" class="min-w-0 rounded-3xl border p-6 text-left transition hover:border-orange-400/50" style="border-color: var(--surface-border); background: color-mix(in srgb, var(--bg-base) 55%, transparent)">
-						<p class={`text-sm uppercase tracking-[0.24em] ${artifact.accent}`}>{artifact.platform}</p>
+					<a href={artifact.platform === 'macOS' ? releaseAssetUrl(macosDmg) : artifact.platform === 'Windows' ? releaseAssetUrl(`OmniMon-${PUBLISHED_VERSION}-Windows.msi`) : linuxAppImageUrl} target="_blank" rel="noreferrer" class="installer min-w-0 rounded-3xl border p-6 text-left transition">
+						<p class="kicker flex items-center justify-between text-sm font-semibold tracking-wider">{artifact.platform} <span class="text-xl" aria-hidden="true">↓</span></p>
 						<h3 class="mt-3 text-xl font-semibold">{artifact.name}</h3>
 						<p class="muted mt-2 text-sm leading-7">{artifact.description}</p>
-						<p class="mt-4 text-xs uppercase tracking-[0.24em]" style="color: var(--text-faint)">SHA-256</p>
-						<p class="muted mt-2 text-sm leading-7">{artifact.sha256}</p>
 					</a>
 				))}
 			</div>
 
 			<div class="mt-8 grid min-w-0 gap-4 lg:grid-cols-2">
 				<div class="min-w-0 rounded-3xl border p-6" style="border-color: var(--surface-border)">
-					<p class="text-sm uppercase tracking-[0.24em]" style="color: var(--text-faint)">{copy.brewKicker}</p>
+					<p class="muted text-sm font-semibold uppercase tracking-[0.14em]">{copy.brewKicker}</p>
 					<pre tabindex="0" class="terminal-panel mt-4 overflow-x-auto rounded-2xl p-4 text-sm leading-7"><code>brew tap chochy2001/omnimon
 brew install --cask omnimon</code></pre>
 				</div>
 				<div class="min-w-0 rounded-3xl border p-6" style="border-color: var(--surface-border)">
-					<p class="text-sm uppercase tracking-[0.24em]" style="color: var(--text-faint)">{copy.shaKicker}</p>
-				<pre tabindex="0" class="terminal-panel mt-4 overflow-x-auto rounded-2xl p-4 text-sm leading-7"><code>shasum -a 256 {macosDmg}
+					<p class="muted text-sm font-semibold uppercase tracking-[0.14em]">{copy.shaKicker}</p>
+					<pre tabindex="0" class="terminal-panel mt-4 overflow-x-auto rounded-2xl p-4 text-sm leading-7"><code>shasum -a 256 {macosDmg}
 cat SHA256SUMS.txt</code></pre>
 				</div>
 			</div>
 
 			<div class="mt-4 rounded-3xl border p-6" style="border-color: var(--surface-border); background: color-mix(in srgb, var(--bg-base) 55%, transparent)">
-				<h3 class="font-semibold">{locale === 'es' ? 'Linux: elige el formato de tu distribución' : 'Linux: choose your distribution format'}</h3>
+				<h3 class="font-semibold">{locale === 'es' ? 'Otros paquetes para Linux' : 'Other Linux packages'}</h3>
 				<div class="mt-3 flex flex-wrap gap-3 text-sm">
-					<a class="rounded-full border px-4 py-2 transition hover:border-orange-400/50" style="border-color: var(--surface-border)" href={linuxDebUrl} target="_blank" rel="noreferrer">.deb · {locale === 'es' ? 'Debian / Ubuntu' : 'Debian / Ubuntu'}</a>
-					<a class="rounded-full border px-4 py-2 transition hover:border-orange-400/50" style="border-color: var(--surface-border)" href={linuxRpmUrl} target="_blank" rel="noreferrer">.rpm · Fedora / RHEL / openSUSE</a>
-					<a class="rounded-full border px-4 py-2 transition hover:border-orange-400/50" style="border-color: var(--surface-border)" href={linuxAppImageUrl} target="_blank" rel="noreferrer">AppImage · {locale === 'es' ? 'portable' : 'portable'}</a>
+					<a class="inline-flex min-h-11 items-center rounded-full border px-4 py-2 transition hover:underline" style="border-color: var(--surface-border)" href={linuxDebUrl} target="_blank" rel="noreferrer">.deb · Debian / Ubuntu</a>
+					<a class="inline-flex min-h-11 items-center rounded-full border px-4 py-2 transition hover:underline" style="border-color: var(--surface-border)" href={linuxRpmUrl} target="_blank" rel="noreferrer">.rpm · Fedora / RHEL / openSUSE</a>
+					<a class="inline-flex min-h-11 items-center rounded-full border px-4 py-2 transition hover:underline" style="border-color: var(--surface-border)" href={linuxAppImageUrl} target="_blank" rel="noreferrer">AppImage</a>
 				</div>
-				<p class="muted mt-3 text-sm">{locale === 'es' ? 'Los checksums de esta versión están disponibles en ' : 'Checksums for this release are available in '}<a class="underline" href={checksumsUrl} target="_blank" rel="noreferrer">SHA256SUMS.txt</a>.</p>
 			</div>
 
 			<div class="mt-6 rounded-3xl border border-orange-400/20 bg-orange-500/10 p-6 text-sm leading-7 text-orange-950 dark:text-orange-50">
 				<strong class="block text-base" style="color: var(--text-main)">{copy.sponsorsTitle}</strong>
 				<p class="mt-2">{copy.sponsorsBody}</p>
-				<a href={sponsorUrl} target="_blank" rel="noreferrer" class="mt-4 inline-flex items-center justify-center rounded-full bg-orange-500 px-5 py-2.5 font-semibold text-slate-950 transition hover:bg-orange-400">{copy.sponsorsCta}</a>
+				<a href={sponsorUrl} target="_blank" rel="noreferrer" class="mt-4 inline-flex min-h-11 items-center justify-center rounded-full bg-orange-500 px-5 py-2.5 text-center font-semibold text-slate-950 transition hover:bg-orange-400">{copy.sponsorsCta}</a>
 			</div>
 		</section>
 
@@ -270,7 +198,7 @@ cat SHA256SUMS.txt</code></pre>
 			<div class="space-y-4">
 				{copy.faqs.map((item) => (
 					<details class="rounded-3xl border p-5 transition open:border-cyan-400/30" style="border-color: var(--surface-border); background: color-mix(in srgb, var(--bg-elevated) 70%, transparent)">
-						<summary class="cursor-pointer font-medium transition hover:text-cyan-600 dark:hover:text-sky-200">{item.question}</summary>
+						<summary class="flex min-h-11 cursor-pointer items-center justify-between gap-2 font-medium">{item.question}<span class="kicker text-xl" aria-hidden="true">+</span></summary>
 						<p class="muted mt-4 text-sm leading-7">{item.answer}</p>
 					</details>
 				))}
@@ -278,3 +206,50 @@ cat SHA256SUMS.txt</code></pre>
 		</section>
 	</main>
 </Layout>
+
+<style>
+	.action {
+		display: inline-flex;
+		justify-content: center;
+		align-items: center;
+		min-height: 3rem;
+		padding: 0.75rem 1.2rem;
+		max-width: 100%;
+		text-align: center;
+	}
+
+	.monitor-stage {
+		padding: clamp(0.65rem, 1.4vw, 1.25rem);
+		border: 1px solid var(--surface-border);
+		background-color: color-mix(in srgb, var(--bg-elevated) 90%, transparent);
+	}
+
+	.installer {
+		border-color: var(--surface-border);
+		background: color-mix(in srgb, var(--bg-base) 55%, transparent);
+	}
+
+	.installer:hover,
+	.monitor-stage:hover,
+	.preview:hover {
+		border-color: var(--accent-cyan);
+	}
+
+	.preview img {
+		aspect-ratio: 16 / 10;
+		object-fit: contain;
+	}
+
+	details[open] summary span {
+		transform: rotate(45deg);
+	}
+
+	@media (max-width: 32rem) {
+		.action {
+			width: 100%;
+		}
+		.screenshot-frame {
+			border-radius: 0.6rem;
+		}
+	}
+</style>

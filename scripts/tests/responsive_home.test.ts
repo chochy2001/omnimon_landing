@@ -154,3 +154,40 @@ test('native screenshot gallery loads in both themes and locales at 360 and 1280
     }
   }
 }, 60_000);
+
+test('hero keeps each action on one line and opens the full overview in both languages', async () => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  try {
+    for (const route of ['/', '/es/']) {
+      await page.goto(origin + route);
+      const reject = page.locator('[data-omnimon-banner-reject]');
+      if (await reject.isVisible()) await reject.click();
+      const hero = page.locator('main section').first();
+      const download = hero.locator('a[href="#download"]');
+      const docs = hero.locator('a[href$="#readme"]');
+      for (const width of [320, 390, 1024, 1280, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.evaluate(() => document.fonts.ready);
+        for (const action of [download, docs]) {
+          const lines = await action.evaluate((link) => {
+            const range = document.createRange();
+            range.selectNodeContents(link);
+            return new Set([...range.getClientRects()].map(rect => Math.round(rect.top))).size;
+          });
+          expect(lines, route + ' at ' + width).toBe(1);
+          expect((await action.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
+        }
+      }
+      await hero.locator('a:has(picture)').click({ timeout: 3000 });
+      await page.waitForURL(url => url.pathname === '/omnimon-screenshot.webp');
+      await page.locator('img').evaluate((img: HTMLImageElement) => img.decode());
+      expect(await page.locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(1000);
+      await page.goBack();
+      await download.click();
+      expect(new URL(page.url()).hash).toBe('#download');
+      expect(await page.locator('#download h2').isVisible()).toBe(true);
+    }
+  } finally {
+    await page.close();
+  }
+}, 30_000);
