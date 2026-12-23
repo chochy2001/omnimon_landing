@@ -168,4 +168,68 @@ test('key routes have no serious or critical axe violations in light and dark at
     }
   }
 }, 120_000);
+
+test('header touch targets are at least 44px at mobile widths (issue #90)', async () => {
+  for (const width of [320, 375]) {
+    const { context, page } = await newPage({ width });
+    try {
+      await page.goto(`${origin}/`, { waitUntil: 'domcontentloaded' });
+      const targets: Array<[string, string]> = [
+        ['theme toggle', '#theme-toggle'],
+        ['mobile menu trigger', 'summary.nav-icon-btn'],
+        ['lang en', '#omnimon-lang-en'],
+        ['lang es', '#omnimon-lang-es'],
+      ];
+      for (const [name, sel] of targets) {
+        const box = await page.locator(sel).boundingBox();
+        expect(box, `${name}@${width}`).not.toBeNull();
+        expect(box!.width, `${name} width @${width}`).toBeGreaterThanOrEqual(44);
+        expect(box!.height, `${name} height @${width}`).toBeGreaterThanOrEqual(44);
+      }
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow, `horizontal overflow @${width}`).toBeLessThanOrEqual(0);
+    } finally {
+      await context.close();
+    }
+  }
+});
+
+test('keyboard focus shows a visible outline on chrome controls (issue #90)', async () => {
+  const { context, page } = await newPage({ width: 1280 });
+  try {
+    await page.goto(`${origin}/`, { waitUntil: 'domcontentloaded' });
+    for (const sel of [
+      '#omnimon-nav-blog',
+      'footer a[href*="privacy"]',
+      '[data-omnimon-cookie-reopen]',
+    ]) {
+      // Real keyboard tabbing: programmatic focus() does not trigger
+      // :focus-visible in Chromium, so tab until the control is active.
+      let reached = false;
+      for (let i = 0; i < 80 && !reached; i++) {
+        reached = await page.evaluate(
+          (s) => document.activeElement === document.querySelector(s),
+          sel,
+        );
+        if (!reached) await page.keyboard.press('Tab');
+      }
+      expect(reached, sel).toBe(true);
+      const outline = await page.locator(sel).first().evaluate((el) => {
+        const s = getComputedStyle(el);
+        return {
+          visible: el.matches(':focus-visible'),
+          style: s.outlineStyle,
+          width: parseFloat(s.outlineWidth),
+        };
+      });
+      expect(outline.visible, sel).toBe(true);
+      expect(outline.style, sel).not.toBe('none');
+      expect(outline.width, sel).toBeGreaterThanOrEqual(2);
+    }
+  } finally {
+    await context.close();
+  }
+}, 30_000);
 });

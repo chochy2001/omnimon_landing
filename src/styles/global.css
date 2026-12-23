@@ -176,8 +176,8 @@ details > summary::-webkit-details-marker {
 
 .nav-icon-btn {
 	display: inline-flex;
-	height: 2.25rem;
-	width: 2.25rem;
+	height: 2.75rem;
+	width: 2.75rem;
 	align-items: center;
 	justify-content: center;
 	border-radius: 9999px;
@@ -206,7 +206,8 @@ details > summary::-webkit-details-marker {
 
 .lang-pill__opt {
 	display: inline-flex;
-	min-width: 1.75rem;
+	min-width: 2.75rem;
+	min-height: 2.75rem;
 	align-items: center;
 	justify-content: center;
 	border-radius: 9999px;
@@ -219,6 +220,15 @@ details > summary::-webkit-details-marker {
 	background: color-mix(in srgb, var(--accent-cyan) 16%, transparent);
 	color: var(--accent-cyan);
 	border: 1px solid color-mix(in srgb, var(--accent-cyan) 35%, transparent);
+}
+
+/* Issue #90: one consistent keyboard-focus ring for interactive chrome
+   (nav/footer links, buttons, summaries) in both themes. */
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible {
+	outline: 2px solid var(--accent-cyan);
+	outline-offset: 2px;
 }
 
 .theme-toggle {
