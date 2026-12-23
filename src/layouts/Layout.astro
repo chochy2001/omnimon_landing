@@ -135,7 +135,7 @@ const articleJson = article
 						class="h-8 w-8 shrink-0 rounded-lg"
 					/>
 					<span class="truncate font-mono text-base font-bold sm:text-lg" style="color: var(--text-main)">OmniMon</span>
-					<span class="hidden rounded-full border border-cyan-400/20 bg-cyan-400/10 px-2 py-0.5 font-mono text-[10px] text-cyan-400 sm:inline" title="Latest published release">v{PUBLISHED_VERSION}</span>
+					<span class="hidden rounded-full border border-cyan-400/20 bg-cyan-400/10 px-2 py-0.5 font-mono text-[10px] text-cyan-400 sm:inline" title={copy.latestRelease}>v{PUBLISHED_VERSION}</span>
 				</a>
 				<div class="hidden items-center gap-6 text-sm md:flex">
 					<a id="omnimon-nav-blog" href={blogUrl} class="transition hover:text-[var(--text-main)]">{copy.blog}</a>
@@ -183,5 +183,23 @@ const articleJson = article
 			</div>
 		</footer>
 		<CookieBanner />
+		<script define:vars={{ openMenuLabel: copy.menu, closeMenuLabel: copy.closeMenu }}>
+			const navMenu = document.querySelector('details.nav-menu');
+			const navSummary = navMenu?.querySelector('summary');
+			if (navMenu && navSummary) {
+				navMenu.addEventListener('toggle', () => {
+					navSummary.setAttribute(
+						'aria-label',
+						navMenu.hasAttribute('open') ? closeMenuLabel : openMenuLabel,
+					);
+				});
+				navMenu.addEventListener('keydown', (event) => {
+					if (event.key === 'Escape' && navMenu.hasAttribute('open')) {
+						navMenu.removeAttribute('open');
+						navSummary.focus();
+					}
+				});
+			}
+		</script>
 	</body>
 </html>

@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, test } from 'bun:test';
+import { chromeCopy } from './locale';
 
 function src(rel: string): string {
   return readFileSync(join(import.meta.dir, '..', rel), 'utf8');
@@ -157,5 +158,71 @@ describe('release and preview blog post framing', () => {
       ).toBe(true);
       expect(body).toContain('releases/latest');
     }
+  });
+});
+
+describe('issue #87 light-mode faint text and chrome localization', () => {
+  function luminance(hex: string): number {
+    const channel = (c: number) => {
+      const s = c / 255;
+      return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+    };
+    const r = channel(parseInt(hex.slice(1, 3), 16));
+    const g = channel(parseInt(hex.slice(3, 5), 16));
+    const b = channel(parseInt(hex.slice(5, 7), 16));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  }
+
+  function ratio(fgHex: string, bgHex: string): number {
+    const a = luminance(fgHex);
+    const b = luminance(bgHex);
+    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  }
+
+  function cssVar(block: string, name: string): string {
+    const m = block.match(new RegExp(`${name}:\\s*([^;]+);`));
+    if (!m) throw new Error(`missing ${name}`);
+    return m[1].trim();
+  }
+
+  test('--text-faint meets WCAG AA (4.5:1) on both light backgrounds', () => {
+    const css = src('styles/global.css');
+    const lightBlock = css.split('html.dark')[0];
+    const faint = cssVar(lightBlock, '--text-faint');
+    const base = cssVar(lightBlock, '--bg-base');
+    const elevatedRaw = cssVar(lightBlock, '--bg-elevated');
+    const rgba = elevatedRaw.match(/rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)/);
+    const baseRgb = [1, 3, 5].map((i) => parseInt(base.slice(i, i + 2), 16));
+    const elevated = rgba
+      ? `#${
+          [0, 1, 2]
+            .map((i) =>
+              Math.round(
+                Number(rgba[i + 1]) * Number(rgba[4]) +
+                  baseRgb[i] * (1 - Number(rgba[4])),
+              ).toString(16),
+            )
+            .join('')
+            .padStart(6, '0')
+        }`
+      : elevatedRaw;
+    expect(faint).toMatch(/^#[0-9a-f]{6}$/);
+    expect(ratio(faint, base)).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(faint, elevated)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  test('version badge tooltip is localized via chromeCopy', () => {
+    const layout = src('layouts/Layout.astro');
+    expect(layout).not.toContain('title="Latest published release"');
+    expect(layout).toContain('title={copy.latestRelease}');
+    expect(chromeCopy.es.latestRelease).toBe('Última versión publicada');
+    expect(chromeCopy.en.latestRelease).toBe('Latest published release');
+  });
+
+  test('mobile menu syncs aria-label with closeMenu on toggle', () => {
+    const layout = src('layouts/Layout.astro');
+    expect(layout).toContain('nav-menu');
+    expect(layout).toContain('closeMenu');
+    expect(layout).toContain("addEventListener('toggle'");
   });
 });
