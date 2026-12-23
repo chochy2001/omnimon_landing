@@ -38,6 +38,15 @@ describe('release metadata', () => {
     expect(latestReleasePostEs.date).toBe(RELEASE_DATE_ES);
   });
 
+  test('the v6.4.1 spanish preview title is translated, unlike the english one (issue #71)', () => {
+    const en = publishedPosts('en').find((p) => p.slug === 'v6-4-1-release');
+    const es = publishedPosts('es').find((p) => p.slug === 'v6-4-1-release-es');
+    expect(en).toBeDefined();
+    expect(es).toBeDefined();
+    expect(es!.title).not.toBe(en!.title);
+    expect(es!.title).not.toContain('Reality Fix');
+  });
+
   test('blog indexes only list posts that have pages', () => {
     const pages = join(import.meta.dir, '../pages');
     for (const post of publishedPosts('en')) {
