@@ -22,6 +22,18 @@ const LEGAL = {
   en: { privacy: '/privacy', terms: '/terms', cookies: '/cookies', skip: 'Skip to content' },
 };
 
+// Issue #92: release posts whose code blocks scroll horizontally.
+const BLOG_POSTS = [
+  '/blog/v6-4-1-release/',
+  '/blog/v6-5-0-release/',
+  '/blog/v6-6-0-release/',
+  '/blog/v6-7-0-release/',
+  '/es/blog/v6-4-1-release-es/',
+  '/es/blog/v6-5-0-release-es/',
+  '/es/blog/v6-6-0-release-es/',
+  '/es/blog/v6-7-0-release-es/',
+];
+
 describe('legal footer, cookie consent and a11y guards', () => {
 beforeAll(async () => {
   // astro preview runs as a detached daemon: clear any leftover one first.
@@ -108,7 +120,7 @@ test('skip link is the first tab stop and its target exists', async () => {
 test('code blocks that can scroll at 360px are keyboard reachable', async () => {
   const { context, page } = await newPage({ width: 360 });
   try {
-    for (const path of ['/es/', '/']) {
+    for (const path of ['/es/', '/', ...BLOG_POSTS]) {
       await page.goto(`${origin}${path}`, { waitUntil: 'domcontentloaded' });
       const tabindexes = await page.$$eval('pre', (els) => els.map((el) => el.getAttribute('tabindex')));
       expect(tabindexes.length).toBeGreaterThan(0);
@@ -151,7 +163,7 @@ test('key routes have no serious or critical axe violations in light and dark at
   for (const theme of ['light', 'dark'] as const) {
     const { context, page } = await newPage({ width: 360, theme });
     try {
-      for (const path of ['/es/', '/', LEGAL.es.privacy]) {
+      for (const path of ['/es/', '/', LEGAL.es.privacy, ...BLOG_POSTS]) {
         await page.goto(`${origin}${path}`, { waitUntil: 'networkidle' });
         await page.addScriptTag({ content: axeSource });
         const serious = await page.evaluate(async () => {
@@ -167,5 +179,5 @@ test('key routes have no serious or critical axe violations in light and dark at
       await context.close();
     }
   }
-}, 120_000);
+}, 240_000);
 });
