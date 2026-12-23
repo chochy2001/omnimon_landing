@@ -85,6 +85,28 @@ describe('release metadata', () => {
     }
   });
 
+  test('current release posts link the published tag and carry no stale references', () => {
+    // Reads the built posts (dist/), following the current-release constants
+    // rather than a fixed slug, so the check moves with OMNIMON_VERSION.
+    const en = readFileSync(
+      join(import.meta.dir, '../../dist/blog', buildReleaseSlug(OMNIMON_VERSION), 'index.html'),
+      'utf8',
+    );
+    const es = readFileSync(
+      join(import.meta.dir, '../../dist/es/blog', buildReleaseSlug(OMNIMON_VERSION, 'es'), 'index.html'),
+      'utf8',
+    );
+    for (const body of [en, es]) {
+      expect(body).toContain(RELEASE_DATE);
+      expect(body).toContain(`v${OMNIMON_VERSION}`);
+      expect(body).toContain(`releases/tag/v${OMNIMON_VERSION}`);
+      expect(body).toContain('releases/latest');
+      expect(body).not.toContain('6.6.6');
+      expect(body.toLowerCase()).not.toContain('pre-release');
+    }
+    expect(es).toContain(RELEASE_DATE_ES);
+  });
+
   test('v6.8.0 posts document pid+start_time kill identity and published v6.8.0 installers', () => {
     const en = readFileSync(
       join(import.meta.dir, '../pages/blog/v6-8-0-release.astro'),
