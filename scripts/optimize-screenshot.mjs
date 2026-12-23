@@ -23,3 +23,23 @@ for (const format of ['webp', 'avif']) {
   const meta = await sharp(dest).metadata();
   console.log(`${dest.split('/').pop()}: ${meta.width}x${meta.height}, ${statSync(dest).size} bytes`);
 }
+
+// Responsive variants (issue #77), derived from the full-size assets in
+// public/. A variant is only generated below the capture's own width.
+const VARIANT_WIDTHS = [800, 1280, 1920];
+async function widthsBelow(file) {
+  const { width } = await sharp(file).metadata();
+  return VARIANT_WIDTHS.filter((w) => w < width);
+}
+for (const width of await widthsBelow(source)) {
+  await sharp(source).resize({ width }).avif({ quality: 68, effort: 6 }).toFile(resolve(publicDir, `omnimon-screenshot-${width}.avif`));
+  await sharp(source).resize({ width }).webp({ quality: 82, effort: 6 }).toFile(resolve(publicDir, `omnimon-screenshot-${width}.webp`));
+  console.log(`omnimon-screenshot-${width}.avif/.webp`);
+}
+for (const name of ['processes', 'network', 'zombie-killer']) {
+  const full = resolve(publicDir, `screenshots/${name}.webp`);
+  for (const width of await widthsBelow(full)) {
+    await sharp(full).resize({ width }).webp({ quality: 82, effort: 6 }).toFile(resolve(publicDir, `screenshots/${name}-${width}.webp`));
+    console.log(`screenshots/${name}-${width}.webp`);
+  }
+}
