@@ -37,8 +37,19 @@ const posthogKey = import.meta.env.PUBLIC_POSTHOG_KEY || '';
       }
     }
 
+    function privacySignalSet() {
+      // The browser's own Do Not Track / Global Privacy Control signals win
+      // over a previously stored consent (issue #80).
+      try {
+        if (navigator.doNotTrack === '1') return true;
+        return Reflect.get(navigator, 'globalPrivacyControl') === true;
+      } catch {
+        return false;
+      }
+    }
+
     async function initPostHog() {
-      if (posthogInitialized || !consentFromStorage()) return;
+      if (posthogInitialized || privacySignalSet() || !consentFromStorage()) return;
       posthogInitialized = true;
       const { default: posthog } = await import('posthog-js');
       posthog.init(posthogKey, {
@@ -47,6 +58,7 @@ const posthogKey = import.meta.env.PUBLIC_POSTHOG_KEY || '';
         capture_pageview: true,
         capture_pageleave: true,
         autocapture: true,
+        respect_dnt: true,
       });
       posthogClient = posthog;
     }
