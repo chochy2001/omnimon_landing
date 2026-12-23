@@ -18,8 +18,8 @@ const axeSource = readFileSync(fileURLToPath(new URL('../../node_modules/axe-cor
 const ANALYTICS_HOSTS = [/posthog\.com/, /googletagmanager\.com/, /google-analytics\.com/, /doubleclick\.net/, /connect\.facebook\.net/, /clarity\.ms/, /hotjar/];
 
 const LEGAL = {
-  es: { privacy: '/es/privacy', terms: '/es/terms', cookies: '/es/cookies', skip: 'Saltar al contenido' },
-  en: { privacy: '/privacy', terms: '/terms', cookies: '/cookies', skip: 'Skip to content' },
+  es: { privacy: '/es/privacy/', terms: '/es/terms/', cookies: '/es/cookies/', skip: 'Saltar al contenido' },
+  en: { privacy: '/privacy/', terms: '/terms/', cookies: '/cookies/', skip: 'Skip to content' },
 };
 
 describe('legal footer, cookie consent and a11y guards', () => {
