@@ -158,3 +158,14 @@ describe('served pages link the OmniMon repository at its current owner', () => 
     }
   });
 });
+
+describe('issue #91 404 language switcher', () => {
+  test('built 404 page links EN to / and ES to /es/ (never /404/)', () => {
+    const html = readFileSync(join(distDir, '404.html'), 'utf8');
+    const hrefOf = (id: string) =>
+      html.match(new RegExp(`id="${id}"[^>]*href="([^"]*)"`))?.[1];
+    expect(hrefOf('omnimon-lang-en')).toBe('/');
+    expect(hrefOf('omnimon-lang-es')).toBe('/es/');
+    expect(html).not.toContain('href="/404/"');
+  });
+});
