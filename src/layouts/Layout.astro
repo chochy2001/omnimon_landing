@@ -30,7 +30,7 @@ const canonicalUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).toStri
 const otherLang = lang === 'en' ? 'es' : 'en';
 const otherPath = switchLocalePath(Astro.url.pathname, lang);
 const otherUrl = Astro.site ? new URL(otherPath, Astro.site).toString() : otherPath;
-const defaultUrl = Astro.site ? new URL('/', Astro.site).toString() : '/';
+const defaultUrl = lang === 'en' ? canonicalUrl : otherUrl;
 const privacyHref = legalHref(lang, 'privacy');
 const termsHref = legalHref(lang, 'terms');
 const cookiesHref = legalHref(lang, 'cookies');
