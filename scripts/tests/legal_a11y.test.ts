@@ -3,7 +3,12 @@
 // checks what is actually rendered, not the source.
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { spawn, type Subprocess } from 'bun';
-import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { createServer, type Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { tmpdir } from 'node:os';
+import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, type Browser, type BrowserContext, type Page } from 'playwright';
 
@@ -168,4 +173,107 @@ test('key routes have no serious or critical axe violations in light and dark at
     }
   }
 }, 120_000);
+});
+
+// Issue #81: uncaught JS errors must reach PostHog, behind the same consent
+// gate as every other analytics capture. PostHogInit only mounts when the
+// build carries PUBLIC_POSTHOG_KEY, so this describe builds once with a fake
+// key into a temp dir and serves it with its own static server. The asserted
+// runtime evidence is the exception-autocapture module the library downloads
+// when (and only when) capture_exceptions is active after consent.
+describe('JS exception capture (issue #81)', () => {
+  let phServer: Server;
+  let phOrigin = '';
+  let phTmpDir = '';
+  let phBrowser: Browser;
+
+  const MIME: Record<string, string> = {
+    '.html': 'text/html',
+    '.js': 'text/javascript',
+    '.css': 'text/css',
+    '.svg': 'image/svg+xml',
+    '.png': 'image/png',
+    '.txt': 'text/plain',
+    '.xml': 'application/xml',
+    '.json': 'application/json',
+    '.ico': 'image/x-icon',
+    '.woff2': 'font/woff2',
+  };
+
+  beforeAll(async () => {
+    phTmpDir = mkdtempSync(join(tmpdir(), 'omnimon-landing-ph-'));
+    const built = spawnSync('bunx', ['astro', 'build', '--outDir', phTmpDir], {
+      cwd: process.cwd(),
+      env: { ...process.env, PUBLIC_POSTHOG_KEY: 'phc_test_error_capture' },
+      encoding: 'utf8',
+    });
+    expect(built.status, String(built.stderr).slice(-400)).toBe(0);
+    phServer = createServer((req, res) => {
+      const urlPath = decodeURIComponent(new URL(req.url ?? '/', 'http://localhost').pathname);
+      let file = join(phTmpDir, urlPath === '/' ? 'index.html' : urlPath.replace(/^\//, ''));
+      if (existsSync(file) && !extname(file)) {
+        const asDir = join(file, 'index.html');
+        if (existsSync(asDir)) file = asDir;
+      }
+      if (!existsSync(file)) {
+        res.writeHead(404);
+        res.end('not found');
+        return;
+      }
+      res.writeHead(200, { 'content-type': MIME[extname(file)] ?? 'application/octet-stream' });
+      res.end(readFileSync(file));
+    });
+    await new Promise<void>((resolve) => phServer.listen(0, '127.0.0.1', resolve));
+    phOrigin = `http://127.0.0.1:${(phServer.address() as AddressInfo).port}`;
+    phBrowser = await chromium.launch({ headless: true });
+  }, 180_000);
+
+  afterAll(async () => {
+    await phBrowser?.close();
+    phServer?.close();
+    if (phTmpDir) rmSync(phTmpDir, { recursive: true, force: true });
+  }, 30_000);
+
+  test('exception autocapture loads after consent; without consent nothing reaches PostHog', async () => {
+    // With consent: the library must download its exception-autocapture
+    // module (only happens with capture_exceptions active) and then receive
+    // a forced uncaught error through the registered global handlers.
+    const granted = await phBrowser.newContext();
+    const grantedPage = await granted.newPage();
+    const grantedRequests: string[] = [];
+    grantedPage.on('request', (req) => grantedRequests.push(req.url()));
+    await grantedPage.addInitScript(() => {
+      localStorage.setItem(
+        'omnimon-cookie-consent',
+        JSON.stringify({ accepted: true, timestamp: Date.now(), version: 1 }),
+      );
+    });
+    await grantedPage.goto(`${phOrigin}/`, { waitUntil: 'load' });
+    let autocaptureLoaded = false;
+    for (let i = 0; i < 40 && !autocaptureLoaded; i += 1) {
+      autocaptureLoaded = grantedRequests.some((u) => u.includes('exception-autocapture'));
+      if (!autocaptureLoaded) await grantedPage.waitForTimeout(500);
+    }
+    expect(autocaptureLoaded).toBe(true);
+    await grantedPage.evaluate(() => {
+      setTimeout(() => {
+        throw new Error('omnimon-error-capture-probe');
+      }, 10);
+    });
+    await grantedPage.waitForTimeout(1000);
+    await granted.close();
+
+    // Without consent: the gate must keep PostHog completely silent even
+    // though this build carries a key and PostHogInit is mounted.
+    const denied = await phBrowser.newContext();
+    const deniedPage = await denied.newPage();
+    const deniedRequests: string[] = [];
+    deniedPage.on('request', (req) => {
+      if (/posthog\.com/.test(req.url())) deniedRequests.push(req.url());
+    });
+    await deniedPage.goto(`${phOrigin}/`, { waitUntil: 'load' });
+    await deniedPage.waitForTimeout(3000);
+    expect(deniedRequests).toEqual([]);
+    await denied.close();
+  }, 120_000);
 });
