@@ -23,6 +23,13 @@ describe('canonical legal URL aliases', () => {
     expect(htaccess).toContain('ErrorDocument 404 /404.html');
   });
 
+  test('spanish 404s are served by the localized document inside the error subrequest (issue #72)', () => {
+    expect(htaccess).toContain('RewriteCond %{ENV:REDIRECT_STATUS} 404');
+    expect(htaccess).toContain('RewriteCond %{THE_REQUEST} ^[A-Z]+\\ /es(/|\\ |\\?) [NC]');
+    expect(htaccess).toContain('RewriteCond %{REQUEST_URI} !^/es/404/index\\.html$ [NC]');
+    expect(htaccess).toContain('RewriteRule .* /es/404/index.html [END]');
+  });
+
   test('redirects www to the apex and preserves the request path and query', () => {
     expect(htaccess).toContain('RewriteCond %{HTTP_HOST} ^www\\.omnimon\\.com\\.mx$ [NC]');
     expect(htaccess).toContain('RewriteRule ^ https://omnimon.com.mx%{REQUEST_URI} [R=301,L]');
