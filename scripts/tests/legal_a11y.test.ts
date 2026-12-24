@@ -366,6 +366,34 @@ test('mobile menu closes on outside click (issue #94)', async () => {
   }
 }, 30_000);
 
+test('mobile menu label follows its state and Escape closes it (issue #87)', async () => {
+  for (const [path, open, close] of [
+    ['/', 'Open menu', 'Close menu'],
+    ['/es/', 'Abrir menú', 'Cerrar menú'],
+  ] as const) {
+    const { context, page } = await newPage({ width: 360 });
+    try {
+      await page.goto(`${origin}${path}`, { waitUntil: 'domcontentloaded' });
+      const summary = page.locator('details.nav-menu summary');
+      await expect(summary.getAttribute('aria-label'), path).resolves.toBe(open);
+      await summary.click();
+      await page.waitForFunction(
+        (label) => document.querySelector('details.nav-menu summary')?.getAttribute('aria-label') === label,
+        close,
+      );
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => document.querySelector('details.nav-menu')?.hasAttribute('open') === false);
+      await page.waitForFunction(
+        (label) => document.querySelector('details.nav-menu summary')?.getAttribute('aria-label') === label,
+        open,
+      );
+      expect(await page.evaluate(() => document.activeElement?.matches('details.nav-menu summary'))).toBe(true);
+    } finally {
+      await context.close();
+    }
+  }
+}, 30_000);
+
 test('header touch targets are at least 44px at mobile widths (issue #90)', async () => {
   for (const width of [320, 375]) {
     const { context, page } = await newPage({ width });

@@ -248,18 +248,36 @@ describe('issue #87 light-mode faint text and chrome localization', () => {
     expect(ratio(faint, elevated)).toBeGreaterThanOrEqual(4.5);
   });
 
-  test('version badge tooltip is localized via chromeCopy', () => {
-    const layout = src('layouts/Layout.astro');
-    expect(layout).not.toContain('title="Latest published release"');
-    expect(layout).toContain('title={copy.latestRelease}');
+  test('--text-faint also meets 4.5:1 on top of each page glow at full strength', () => {
+    const css = src('styles/global.css');
+    const lightBlock = css.split('html.dark')[0];
+    const faint = cssVar(lightBlock, '--text-faint');
+    const base = cssVar(lightBlock, '--bg-base');
+    const htmlRule = css.match(/\nhtml \{([\s\S]*?)\n\}/)?.[1] ?? '';
+    const glows = [...htmlRule.matchAll(/color-mix\(in srgb, var\((--[a-z-]+)\) (\d+)%, transparent\)/g)];
+    expect(glows.length).toBeGreaterThanOrEqual(2);
+    const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+    for (const [, name, pct] of glows) {
+      const alpha = Number(pct) / 100;
+      const glow = rgb(cssVar(lightBlock, name));
+      const under = rgb(base);
+      const pixel = `#${glow
+        .map((c, i) => Math.round(c * alpha + under[i] * (1 - alpha)).toString(16).padStart(2, '0'))
+        .join('')}`;
+      expect(ratio(faint, pixel), `${name} glow ${pixel}`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  test('version badge tooltip is localized in the built pages', () => {
+    expect(built('index.html')).toContain('title="Latest published release"');
+    expect(built('es/index.html')).toContain('title="Última versión publicada"');
+    expect(built('es/index.html')).not.toContain('title="Latest published release"');
     expect(chromeCopy.es.latestRelease).toBe('Última versión publicada');
     expect(chromeCopy.en.latestRelease).toBe('Latest published release');
   });
 
-  test('mobile menu syncs aria-label with closeMenu on toggle', () => {
-    const layout = src('layouts/Layout.astro');
-    expect(layout).toContain('nav-menu');
-    expect(layout).toContain('closeMenu');
-    expect(layout).toContain("addEventListener('toggle'");
+  test('mobile menu trigger ships the localized label in the built pages', () => {
+    expect(built('index.html')).toContain(`aria-label="${chromeCopy.en.menu}"`);
+    expect(built('es/index.html')).toContain(`aria-label="${chromeCopy.es.menu}"`);
   });
 });
