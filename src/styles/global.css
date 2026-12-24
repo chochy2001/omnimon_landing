@@ -277,6 +277,10 @@ html.dark #theme-toggle-moon {
 	align-items: center;
 }
 
+.nav-panel a.rounded-full {
+	justify-content: center;
+}
+
 .screenshot-frame {
 	overflow: hidden;
 	border-radius: 1.25rem;
