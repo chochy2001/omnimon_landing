@@ -374,6 +374,22 @@ html:not(.dark) .border-slate-700\/70 {
 }
 
 /*
+ * Issue #92: long inline code spans in posts must wrap instead of forcing
+ * document-level horizontal overflow at narrow widths (their min-content
+ * otherwise stretches flex-column article children past the viewport).
+ * Scrollable <pre> blocks are keyboard-focusable (tabindex="0") and need a
+ * visible focus indicator in both themes.
+ */
+article code {
+	overflow-wrap: anywhere;
+}
+
+pre[tabindex]:focus-visible {
+	outline: 2px solid var(--accent-cyan);
+	outline-offset: 2px;
+}
+
+/*
  * Terminal panels stay dark in both themes, so the light-theme remap above
  * must not recolor their interior text (it produced dark-on-dark text that
  * failed WCAG 2.2 AA contrast, axe color-contrast serious). These rules win

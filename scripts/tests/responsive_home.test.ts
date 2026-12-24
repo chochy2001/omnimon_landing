@@ -43,7 +43,7 @@ afterAll(async () => {
   await stopPreview.exited;
 }, 30_000);
 
-const ROUTES = ['/', '/es/', '/privacy/', '/es/privacy/', '/blog/', '/404.html'] as const;
+const ROUTES = ['/', '/es/', '/privacy/', '/es/privacy/', '/blog/', '/404.html', '/blog/v6-7-0-release/', '/es/blog/v6-7-0-release-es/'] as const;
 const WIDTHS = [320, 360, 390, 768, 1280, 1440, 2560] as const;
 
 test('home fits narrow and desktop viewports without document overflow', async () => {
