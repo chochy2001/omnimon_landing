@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { PUBLISHED_VERSION } from '../../src/consts';
 import { HOME_SCREENSHOT_VERSION } from '../../src/lib/home';
+import { switchLocalePath } from '../../src/lib/locale';
 import { buildReleaseSlug } from '../../src/lib/releases';
 
 // The OmniMon app repository moved from chochy2001/omnimon to CAPDESIS/omnimon.
@@ -214,5 +215,24 @@ describe('issue #91 404 language switcher', () => {
     expect(hrefOf('omnimon-lang-en')).toBe('/');
     expect(hrefOf('omnimon-lang-es')).toBe('/es/');
     expect(html).not.toContain('href="/404/"');
+  });
+});
+
+describe('hreflang x-default points at the English URL of the same page (issue #86)', () => {
+  const root = join(import.meta.dir, '..', '..');
+  const sitemap = readFileSync(join(root, 'public', 'sitemap.xml'), 'utf8');
+  const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+
+  test('every sitemap page declares x-default as its own English canonical URL', () => {
+    expect(locs.length).toBeGreaterThan(0);
+    for (const loc of locs) {
+      const url = new URL(loc);
+      const isEs = url.pathname === '/es/' || url.pathname.startsWith('/es/');
+      const englishPath = isEs ? switchLocalePath(url.pathname, 'es') : url.pathname;
+      const expected = new URL(englishPath, url.origin).toString();
+      const html = readFileSync(join(distDir, url.pathname, 'index.html'), 'utf8');
+      const xDefault = html.match(/<link[^>]+hreflang="x-default"[^>]+href="([^"]+)"/)?.[1];
+      expect(xDefault, `${url.pathname} x-default`).toBe(expected);
+    }
   });
 });
