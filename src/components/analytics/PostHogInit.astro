@@ -54,7 +54,10 @@ const posthogKey = import.meta.env.PUBLIC_POSTHOG_KEY || '';
     window.addEventListener(COOKIE_CONSENT_EVENT, function (event) {
       const detail = event instanceof CustomEvent ? event.detail : null;
       if (detail && detail.accepted === true) {
-        void initPostHog();
+        // Re-consenting after a withdrawal must re-enable capture in the
+        // same session (issue #69): initPostHog is latched, so opt back
+        // in explicitly once initialization has settled.
+        void initPostHog().then(() => posthogClient?.opt_in_capturing());
       } else if (posthogClient) {
         posthogClient.opt_out_capturing();
       }
