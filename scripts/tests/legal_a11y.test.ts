@@ -375,7 +375,7 @@ test('mobile menu label follows its state and Escape closes it (issue #87)', asy
     try {
       await page.goto(`${origin}${path}`, { waitUntil: 'domcontentloaded' });
       const summary = page.locator('details.nav-menu summary');
-      await expect(summary.getAttribute('aria-label'), path).resolves.toBe(open);
+      expect(await summary.getAttribute('aria-label'), path).toBe(open);
       await summary.click();
       await page.waitForFunction(
         (label) => document.querySelector('details.nav-menu summary')?.getAttribute('aria-label') === label,
