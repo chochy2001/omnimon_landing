@@ -157,6 +157,18 @@ describe('served pages link the OmniMon repository at its current owner', () => 
       }
     }
   });
+
+  test('the v6.4.1 spanish post title and h1 are in spanish, unlike the english one (issue #71)', () => {
+    const enHtml = readFileSync(join(distDir, 'blog', 'v6-4-1-release', 'index.html'), 'utf8');
+    const esHtml = readFileSync(join(distDir, 'es', 'blog', 'v6-4-1-release-es', 'index.html'), 'utf8');
+    const titleOf = (html: string) => html.match(/<title>([^<]*)<\/title>/)?.[1]?.replace(/\s*\|\s*Blog\s*$/, '');
+    const h1Of = (html: string) => html.match(/<h1[^>]*>([^<]*)<\/h1>/)?.[1];
+    expect(titleOf(esHtml)).toBeDefined();
+    expect(titleOf(esHtml)).not.toBe(titleOf(enHtml));
+    expect(titleOf(esHtml)).not.toContain('Reality Fix');
+    expect(h1Of(esHtml)).not.toBe(h1Of(enHtml));
+    expect(h1Of(esHtml)).not.toContain('Reality Fix');
+  });
 });
 
 describe('deployment docs stay consistent with the repository (issue #88)', () => {

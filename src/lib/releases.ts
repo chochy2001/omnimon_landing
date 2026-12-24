@@ -111,7 +111,7 @@ const publishedSpanishPosts: BlogPostPreview[] = [
   },
   {
     slug: 'v6-4-1-release-es',
-    title: 'OmniMon v6.4.1: Reality Fix Release',
+    title: 'OmniMon v6.4.1: Corrección de la Realidad',
     date: '11 Mar 2026',
     summary:
       'Colores sólidos, iconos Lucide, streaming SSE, i18n completo, Modo Pro y más cobertura de pruebas.',
