@@ -690,18 +690,35 @@ jobs:
           # Una ruta inexistente debe dar 404 de verdad. Si el origen empieza a
           # contestar 200 a cualquier cosa, el smoke de arriba dejaria de
           # significar algo. Medido el 2026-09-19: omnimon.com.mx devuelve 404.
-          probe="/omnimon-deploy-probe-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/"
-          probe_body="$(mktemp)"
-          probe_code="$(curl -sS -o "$probe_body" -w '%{http_code}' --max-time 25 "${base}${probe}" || echo 000)"
-          echo "$probe_code ${base}${probe}"
-          if [ "$probe_code" != "404" ]; then
-            echo "::error::Se esperaba 404 en una ruta inexistente, llego ${probe_code}. El origen no distingue lo que existe de lo que no."
-            fail=1
-          fi
-          if ! grep -q 'omnimon-build' "$probe_body" || ! grep -q 'theme-toggle' "$probe_body"; then
-            echo "::error::El 404 no es la pagina de producto. Hostinger generico o un ErrorDocument viejo no cuentan."
-            fail=1
-          fi
+          #
+          # Bajo /es/ ademas debe llegar la pagina 404 en espanol (lang="es"):
+          # la regla de public/.htaccess (issue #72) solo se ha medido en
+          # Apache local, no en el origen real. Cada sonda cuenta como fallo si
+          # curl no responde, si el estado no es 404 o si el cuerpo esta vacio
+          # o no trae lo esperado: nada de esto puede pasar en silencio.
+          probe_404() {
+            local path="$1" lang="$2" label="$3" body code
+            body="$(mktemp)"
+            code="$(curl -sS -o "$body" -w '%{http_code}' --max-time 25 "${base}${path}" || echo 000)"
+            echo "$code ${base}${path}"
+            if [ "$code" != "404" ]; then
+              echo "::error::Se esperaba 404 en ${label}, llego ${code}. El origen no distingue lo que existe de lo que no."
+              fail=1
+            fi
+            if [ ! -s "$body" ]; then
+              echo "::error::El 404 de ${label} llego con el cuerpo vacio."
+              fail=1
+            elif ! grep -q 'omnimon-build' "$body" || ! grep -q 'theme-toggle' "$body"; then
+              echo "::error::El 404 de ${label} no es la pagina de producto. Hostinger generico o un ErrorDocument viejo no cuentan."
+              fail=1
+            elif ! grep -q "<html lang=\"${lang}\"" "$body"; then
+              echo "::error::El 404 de ${label} no trae <html lang=\"${lang}\". Se esperaba la pagina 404 en ese idioma."
+              fail=1
+            fi
+            rm -f "$body"
+          }
+          probe_404 "/omnimon-deploy-probe-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/" en "una ruta inexistente"
+          probe_404 "/es/omnimon-deploy-probe-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/" es "una ruta inexistente bajo /es/ (lang=\"es\")"
 
           exit "$fail"
 
