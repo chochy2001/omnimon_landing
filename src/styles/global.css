@@ -216,7 +216,9 @@ details > summary::-webkit-details-marker {
 
 .lang-pill__opt.is-active,
 .lang-pill__opt[aria-current="page"] {
-	background: color-mix(in srgb, var(--accent-cyan) 16%, transparent);
+	/* Issue #93: 16% tint put --accent-cyan text at 4.26:1 on the pill;
+	   8% keeps the tint visible and clears AA (4.77:1). */
+	background: color-mix(in srgb, var(--accent-cyan) 8%, transparent);
 	color: var(--accent-cyan);
 	border: 1px solid color-mix(in srgb, var(--accent-cyan) 35%, transparent);
 }
@@ -325,9 +327,20 @@ html:not(.dark) .text-emerald-300 {
 	color: var(--accent-soft);
 }
 
-html:not(.dark) .text-orange-200,
 html:not(.dark) .text-orange-300 {
 	color: var(--accent);
+}
+
+/* Issue #93: on the orange-500/20 badge tint, --accent reaches only
+   3.91:1; orange-800 keeps the hue and clears AA (5.52:1). */
+html:not(.dark) .text-orange-200 {
+	color: #9a3412;
+}
+
+/* Issue #93: slate-500 on the dark terminal card (bg-slate-950/70 over the
+   dark base) is 4.21:1; slate-400 clears AA there (7.83:1). */
+html.dark .text-slate-500 {
+	color: #94a3b8;
 }
 
 html:not(.dark) .bg-slate-950,
