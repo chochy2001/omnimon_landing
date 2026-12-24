@@ -421,6 +421,28 @@ test('header touch targets are at least 44px at mobile widths (issue #90)', asyn
   }
 });
 
+test('header brand is never cut at 320px and the open menu links are 44px high (issue #90)', async () => {
+  for (const path of ['/', '/es/']) {
+    const { context, page } = await newPage({ width: 320 });
+    try {
+      await page.goto(`${origin}${path}`, { waitUntil: 'domcontentloaded' });
+      const brand = await page.locator('#omnimon-nav-home span.truncate').evaluate((el) => ({
+        scrollWidth: el.scrollWidth,
+        clientWidth: el.clientWidth,
+      }));
+      expect(brand.scrollWidth, `${path} wordmark clipped`).toBeLessThanOrEqual(brand.clientWidth);
+      await page.locator('details.nav-menu summary').click();
+      const links = page.locator('.nav-panel a');
+      expect(await links.count()).toBe(4);
+      for (const [index, box] of (await links.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height))).entries()) {
+        expect(box, `${path} menu link ${index} height`).toBeGreaterThanOrEqual(44);
+      }
+    } finally {
+      await context.close();
+    }
+  }
+}, 30_000);
+
 test('keyboard focus shows a visible outline on chrome controls (issue #90)', async () => {
   const { context, page } = await newPage({ width: 1280 });
   try {

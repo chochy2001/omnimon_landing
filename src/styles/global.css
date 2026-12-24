@@ -271,6 +271,12 @@ html.dark #theme-toggle-moon {
 	box-shadow: var(--shadow-glow);
 }
 
+.nav-panel a {
+	display: flex;
+	min-height: 2.75rem;
+	align-items: center;
+}
+
 .screenshot-frame {
 	overflow: hidden;
 	border-radius: 1.25rem;
