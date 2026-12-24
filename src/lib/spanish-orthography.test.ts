@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, test } from 'bun:test';
 import { homeCopy } from './home';
@@ -73,14 +73,20 @@ const BANNED = [
 ];
 
 // Spanish-visible sources. Mixed-locale .ts files are scanned whole: their
-// English copy holds none of the banned words.
+// English copy holds none of the banned words. Release posts are discovered
+// from the blog directories instead of a hand-kept list, so a new release
+// (v6.8.2 was missed by the fixed list) is covered on arrival.
+const ROOT = join(import.meta.dir, '..', '..');
+
+function discoveredPosts(dir: string, suffix: string): string[] {
+  return readdirSync(join(ROOT, dir))
+    .filter((name) => name.startsWith('v') && name.endsWith(suffix))
+    .sort()
+    .map((name) => `${dir}/${name}`);
+}
+
 const SCANNED = [
-  'src/pages/es/blog/v6-4-1-release-es.astro',
-  'src/pages/es/blog/v6-5-0-release-es.astro',
-  'src/pages/es/blog/v6-6-0-release-es.astro',
-  'src/pages/es/blog/v6-7-0-release-es.astro',
-  'src/pages/es/blog/v6-8-0-release-es.astro',
-  'src/pages/es/blog/v6-8-1-release-es.astro',
+  ...discoveredPosts('src/pages/es/blog', '-release-es.astro'),
   'src/pages/es/blog/index.astro',
   'src/components/LegalDoc.astro',
   'src/components/ui/CookieBanner.astro',
@@ -90,12 +96,7 @@ const SCANNED = [
   'src/lib/consent.ts',
   'src/lib/releases.ts',
   'src/lib/locale.ts',
-  'src/pages/blog/v6-4-1-release.astro',
-  'src/pages/blog/v6-5-0-release.astro',
-  'src/pages/blog/v6-6-0-release.astro',
-  'src/pages/blog/v6-7-0-release.astro',
-  'src/pages/blog/v6-8-0-release.astro',
-  'src/pages/blog/v6-8-1-release.astro',
+  ...discoveredPosts('src/pages/blog', '-release.astro'),
 ];
 
 // Legitimate unaccented occurrences (English copy or identifiers), stripped
@@ -159,7 +160,14 @@ describe('spanish orthography', () => {
 
   test('english posts link to the Spanish version with accent', () => {
     const root = join(import.meta.dir, '..', '..');
-    for (const slug of ['v6-4-1', 'v6-5-0', 'v6-6-0', 'v6-7-0', 'v6-8-0', 'v6-8-1']) {
+    const slugs = discoveredPosts('src/pages/blog', '-release.astro').map((rel) =>
+      rel
+        .split('/')
+        .pop()
+        ?.replace(/-release\.astro$/, ''),
+    );
+    expect(slugs.length).toBeGreaterThan(0);
+    for (const slug of slugs) {
       const page = readFileSync(join(root, 'src/pages/blog', `${slug}-release.astro`), 'utf8');
       expect(page).toContain('Leer en español');
       expect(page).not.toContain('Leer en espanol');
