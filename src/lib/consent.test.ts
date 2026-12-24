@@ -55,6 +55,28 @@ describe('parseConsent / hasAnalyticsConsent', () => {
   test('rejects non-finite timestamps', () => {
     expect(parseConsent(JSON.stringify({ accepted: true, timestamp: 'nope' }), now)).toBeNull();
   });
+
+  test('tolerates one day of clock skew but rejects farther-future timestamps (issue #75)', () => {
+    const oneDayMs = 24 * 60 * 60 * 1000;
+    const atSkewLimit = serializeConsent(buildConsentPayload(true, now + oneDayMs));
+    expect(parseConsent(atSkewLimit, now)?.accepted).toBe(true);
+    const beyondSkew = serializeConsent(buildConsentPayload(true, now + oneDayMs + 1));
+    expect(parseConsent(beyondSkew, now)).toBeNull();
+    expect(hasAnalyticsConsent(beyondSkew, now)).toBe(false);
+    const tenYearsAhead = serializeConsent(buildConsentPayload(true, now + 10 * 365 * oneDayMs));
+    expect(parseConsent(tenYearsAhead, now)).toBeNull();
+    expect(hasAnalyticsConsent(tenYearsAhead, now)).toBe(false);
+  });
+
+  test('rejects records whose version is not the current one (issue #75)', () => {
+    for (const version of [0, 2, 999]) {
+      const raw = serializeConsent(buildConsentPayload(true, now, version));
+      expect(parseConsent(raw, now)).toBeNull();
+      expect(hasAnalyticsConsent(raw, now)).toBe(false);
+    }
+    expect(parseConsent(JSON.stringify({ accepted: true, timestamp: now }), now)).toBeNull();
+    expect(parseConsent(JSON.stringify({ accepted: true, timestamp: now, version: 'x' }), now)).toBeNull();
+  });
 });
 
 describe('banner strings and CSP fragments', () => {
