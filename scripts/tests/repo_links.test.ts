@@ -17,7 +17,8 @@ import { buildReleaseSlug } from '../../src/lib/releases';
 // This reads the BUILT site (dist/), not the sources, so it also sees links that
 // come from the shared layout. CI runs `bun run build` before `bun run test`.
 
-const distDir = join(import.meta.dir, '..', '..', 'dist');
+// OMNIMON_DIST lets a negative control point the same test at another build.
+const distDir = process.env.OMNIMON_DIST ?? join(import.meta.dir, '..', '..', 'dist');
 
 function htmlFiles(dir: string): string[] {
   const out: string[] = [];
@@ -234,5 +235,41 @@ describe('hreflang x-default points at the English URL of the same page (issue #
       const xDefault = html.match(/<link[^>]+hreflang="x-default"[^>]+href="([^"]+)"/)?.[1];
       expect(xDefault, `${url.pathname} x-default`).toBe(expected);
     }
+  });
+});
+
+describe('every internal href in the built site resolves to a file (issue #91)', () => {
+  // A link resolves when it names a file, or a directory with an index.html,
+  // exactly as the static host serves it. Query and fragment are ignored.
+  function resolves(href: string, page: string): boolean {
+    const pathname = href.split('#')[0].split('?')[0];
+    if (pathname === '') return true;
+    const pageUrl = '/' + relative(distDir, page).replace(/index\.html$/, '');
+    const target = new URL(pathname, `http://x${pageUrl}`).pathname;
+    const file = join(distDir, decodeURIComponent(target));
+    if (existsSync(file) && statSync(file).isFile()) return true;
+    return existsSync(join(file, 'index.html'));
+  }
+
+  const pages = existsSync(distDir) ? htmlFiles(distDir) : [];
+
+  test('collects internal links from every built page', () => {
+    expect(pages.length).toBeGreaterThanOrEqual(25);
+  });
+
+  test('no built page links to an internal path that does not exist in dist', () => {
+    const broken: string[] = [];
+    let checked = 0;
+    for (const page of pages) {
+      const html = readFileSync(page, 'utf8');
+      for (const match of html.matchAll(/<a\b[^>]*?\shref="([^"]*)"/g)) {
+        const href = match[1];
+        if (/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(href)) continue;
+        checked += 1;
+        if (!resolves(href, page)) broken.push(`${relative(distDir, page)} -> ${href}`);
+      }
+    }
+    expect(checked).toBeGreaterThan(100);
+    expect(broken).toEqual([]);
   });
 });
