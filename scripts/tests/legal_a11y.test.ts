@@ -27,6 +27,18 @@ const LEGAL = {
   en: { privacy: '/privacy/', terms: '/terms/', cookies: '/cookies/', skip: 'Skip to content' },
 };
 
+// Issue #92: release posts whose code blocks scroll horizontally.
+const BLOG_POSTS = [
+  '/blog/v6-4-1-release/',
+  '/blog/v6-5-0-release/',
+  '/blog/v6-6-0-release/',
+  '/blog/v6-7-0-release/',
+  '/es/blog/v6-4-1-release-es/',
+  '/es/blog/v6-5-0-release-es/',
+  '/es/blog/v6-6-0-release-es/',
+  '/es/blog/v6-7-0-release-es/',
+];
+
 describe('legal footer, cookie consent and a11y guards', () => {
 beforeAll(async () => {
   // astro preview runs as a detached daemon: clear any leftover one first.
@@ -113,7 +125,7 @@ test('skip link is the first tab stop and its target exists', async () => {
 test('code blocks that can scroll at 360px are keyboard reachable', async () => {
   const { context, page } = await newPage({ width: 360 });
   try {
-    for (const path of ['/es/', '/']) {
+    for (const path of ['/es/', '/', ...BLOG_POSTS]) {
       await page.goto(`${origin}${path}`, { waitUntil: 'domcontentloaded' });
       const tabindexes = await page.$$eval('pre', (els) => els.map((el) => el.getAttribute('tabindex')));
       expect(tabindexes.length).toBeGreaterThan(0);
@@ -298,7 +310,7 @@ test('key routes have no serious or critical axe violations in light and dark at
   for (const theme of ['light', 'dark'] as const) {
     const { context, page } = await newPage({ width: 360, theme });
     try {
-      for (const path of ['/es/', '/', LEGAL.es.privacy]) {
+      for (const path of ['/es/', '/', LEGAL.es.privacy, ...BLOG_POSTS]) {
         await page.goto(`${origin}${path}`, { waitUntil: 'networkidle' });
         await page.addScriptTag({ content: axeSource });
         const serious = await page.evaluate(async () => {
@@ -314,7 +326,7 @@ test('key routes have no serious or critical axe violations in light and dark at
       await context.close();
     }
   }
-}, 120_000);
+}, 240_000);
 
 test('floating panels are fully opaque in both themes (issue #94)', async () => {
   for (const theme of ['light', 'dark'] as const) {
@@ -349,6 +361,70 @@ test('mobile menu closes on outside click (issue #94)', async () => {
     await page.waitForFunction(() =>
       document.querySelector('details.nav-menu')?.hasAttribute('open') === false,
     );
+  } finally {
+    await context.close();
+  }
+}, 30_000);
+
+test('header touch targets are at least 44px at mobile widths (issue #90)', async () => {
+  for (const width of [320, 375]) {
+    const { context, page } = await newPage({ width });
+    try {
+      await page.goto(`${origin}/`, { waitUntil: 'domcontentloaded' });
+      const targets: Array<[string, string]> = [
+        ['theme toggle', '#theme-toggle'],
+        ['mobile menu trigger', 'summary.nav-icon-btn'],
+        ['lang en', '#omnimon-lang-en'],
+        ['lang es', '#omnimon-lang-es'],
+      ];
+      for (const [name, sel] of targets) {
+        const box = await page.locator(sel).boundingBox();
+        expect(box, `${name}@${width}`).not.toBeNull();
+        expect(box!.width, `${name} width @${width}`).toBeGreaterThanOrEqual(44);
+        expect(box!.height, `${name} height @${width}`).toBeGreaterThanOrEqual(44);
+      }
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow, `horizontal overflow @${width}`).toBeLessThanOrEqual(0);
+    } finally {
+      await context.close();
+    }
+  }
+});
+
+test('keyboard focus shows a visible outline on chrome controls (issue #90)', async () => {
+  const { context, page } = await newPage({ width: 1280 });
+  try {
+    await page.goto(`${origin}/`, { waitUntil: 'domcontentloaded' });
+    for (const sel of [
+      '#omnimon-nav-blog',
+      'footer a[href*="privacy"]',
+      '[data-omnimon-cookie-reopen]',
+    ]) {
+      // Real keyboard tabbing: programmatic focus() does not trigger
+      // :focus-visible in Chromium, so tab until the control is active.
+      let reached = false;
+      for (let i = 0; i < 80 && !reached; i++) {
+        reached = await page.evaluate(
+          (s) => document.activeElement === document.querySelector(s),
+          sel,
+        );
+        if (!reached) await page.keyboard.press('Tab');
+      }
+      expect(reached, sel).toBe(true);
+      const outline = await page.locator(sel).first().evaluate((el) => {
+        const s = getComputedStyle(el);
+        return {
+          visible: el.matches(':focus-visible'),
+          style: s.outlineStyle,
+          width: parseFloat(s.outlineWidth),
+        };
+      });
+      expect(outline.visible, sel).toBe(true);
+      expect(outline.style, sel).not.toBe('none');
+      expect(outline.width, sel).toBeGreaterThanOrEqual(2);
+    }
   } finally {
     await context.close();
   }
