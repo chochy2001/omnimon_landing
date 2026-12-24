@@ -346,7 +346,7 @@ html:not(.dark) .text-orange-300 {
 /* Issue #93: on the orange-500/20 badge tint, --accent reaches only
    3.91:1; orange-800 keeps the hue and clears AA (5.52:1). */
 html:not(.dark) .text-orange-200 {
-	color: #9a3412;
+	color: #7c2d12;
 }
 
 /* Issue #93: slate-500 on the dark terminal card (bg-slate-950/70 over the

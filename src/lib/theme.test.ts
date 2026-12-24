@@ -67,7 +67,7 @@ describe('light theme pale kicker remaps', () => {
     ['text-cyan-400', '--accent-cyan'],
     ['text-emerald-200', '--accent-soft'],
     ['text-emerald-300', '--accent-soft'],
-    ['text-orange-200', '#9a3412'],
+    ['text-orange-200', '#7c2d12'],
     ['text-orange-300', '--accent'],
     ['hover\\:text-sky-300:hover', '--accent-cyan'],
   ];
@@ -146,6 +146,13 @@ describe('issue #93 composite-surface contrast', () => {
     const lightText = remapHex(css, 'text-orange-200', false) ?? '#fed7aa';
     expect(contrastRatio(lightText, mixHex('#ff6900', 0.2, bgBase))).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio('#fed7aa', mixHex('#ff6900', 0.2, bgDark))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  test('release badge text meets AA on the pixel measured under the glow at 360px (light)', () => {
+    // rgb(219, 196, 180): the rendered badge background sampled at 360px,
+    // where the page glow and the orange tint stack (issue #93).
+    const lightText = remapHex(css, 'text-orange-200', false) ?? '#fed7aa';
+    expect(contrastRatio(lightText, '#dbc4b4')).toBeGreaterThanOrEqual(4.5);
   });
 
   test('Homebrew label meets AA on the dark terminal card (dark)', () => {
