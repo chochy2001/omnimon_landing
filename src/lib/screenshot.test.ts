@@ -18,6 +18,7 @@ function screenshotFiles(directory: string) {
 async function renderedImages(locale: 'en' | 'es') {
   const images: Record<string, string>[] = [];
   const sources: string[] = [];
+  const links: string[] = [];
   const html = readFileSync(join(root, 'dist', locale === 'es' ? 'es/index.html' : 'index.html'), 'utf8');
   await new HTMLRewriter()
     .on('img', { element(el) {
@@ -25,8 +26,9 @@ async function renderedImages(locale: 'en' | 'es') {
       images.push(Object.fromEntries(['src', 'alt', 'width', 'height', 'loading'].map((key) => [key, el.getAttribute(key) ?? ''])));
     } })
     .on('picture source', { element(el) { const src = el.getAttribute('srcset'); if (src?.includes('screenshot')) sources.push(src); } })
+    .on('a', { element(el) { const href = el.getAttribute('href'); if (href?.includes('screenshot')) links.push(href); } })
     .transform(new Response(html)).text();
-  return { images, sources };
+  return { images, sources, links };
 }
 
 describe('native screenshot delivery contract', () => {
@@ -37,10 +39,13 @@ describe('native screenshot delivery contract', () => {
 
   for (const locale of ['en', 'es'] as const) {
     test(`${locale}: rendered images match decoded pixels and optimized assets`, async () => {
-      const { images, sources } = await renderedImages(locale);
+      const { images, sources, links } = await renderedImages(locale);
       expect(images).toHaveLength(4);
-      // Hero captures keep fixed names, so each URL must carry the content hash of its file.
-      for (const url of [...sources, images[0].src]) {
+      expect(links).toHaveLength(4);
+      // Every public capture URL (hero sources, all img srcs and the
+      // enlarge links, gallery included) must carry the content hash of its
+      // file: fixed names are cached at the edge for a week (issue #76).
+      for (const url of [...sources, ...images.map((img) => img.src), ...links]) {
         const [path, query] = url.split('?');
         expect(query).toBe(`v=${assetToken(path.slice(1), root)}`);
       }
