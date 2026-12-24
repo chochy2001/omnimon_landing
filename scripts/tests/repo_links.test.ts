@@ -190,3 +190,18 @@ describe('deployment docs stay consistent with the repository (issue #88)', () =
     }
   });
 });
+
+describe('issue #95 canonical trailing slashes', () => {
+  test('no internal page href in dist lacks the trailing slash', () => {
+    const offenders = new Set<string>();
+    for (const file of htmlFiles(distDir)) {
+      const html = readFileSync(file, 'utf8');
+      for (const match of html.matchAll(/href="(\/[^"#?]*)"/g)) {
+        const href = match[1];
+        if (/\.[a-z0-9]+$/i.test(href)) continue; // asset files, not pages
+        if (!href.endsWith('/')) offenders.add(href);
+      }
+    }
+    expect([...offenders].sort()).toEqual([]);
+  });
+});

@@ -5,13 +5,13 @@ export type LegalPage = 'privacy' | 'terms' | 'cookies';
 
 export function legalHref(locale: ConsentLocale, page: LegalPage): string {
   if (locale === 'en') {
-    if (page === 'privacy') return '/privacy';
-    if (page === 'terms') return '/terms';
-    return '/cookies';
+    if (page === 'privacy') return '/privacy/';
+    if (page === 'terms') return '/terms/';
+    return '/cookies/';
   }
-  if (page === 'privacy') return '/es/privacy';
-  if (page === 'terms') return '/es/terms';
-  return '/es/cookies';
+  if (page === 'privacy') return '/es/privacy/';
+  if (page === 'terms') return '/es/terms/';
+  return '/es/cookies/';
 }
 
 export function legalLinkLabel(locale: ConsentLocale, page: LegalPage): string {
