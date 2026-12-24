@@ -23,11 +23,11 @@ describe('canonical legal URL aliases', () => {
     expect(htaccess).toContain('ErrorDocument 404 /404.html');
   });
 
-  test('spanish 404s are served by the localized document inside the error subrequest (issue #72)', () => {
-    expect(htaccess).toContain('RewriteCond %{ENV:REDIRECT_STATUS} 404');
-    expect(htaccess).toContain('RewriteCond %{THE_REQUEST} ^[A-Z]+\\ /es(/|\\ |\\?) [NC]');
-    expect(htaccess).toContain('RewriteCond %{REQUEST_URI} !^/es/404/index\\.html$ [NC]');
-    expect(htaccess).toContain('RewriteRule .* /es/404/index.html [END]');
+  test('spanish 404s come from a per-directory ErrorDocument (issue #72)', () => {
+    const spanish = readFileSync(join(import.meta.dir, '../../dist/es/.htaccess'), 'utf8');
+    expect(spanish).toContain('ErrorDocument 404 /es/404/index.html');
+    // The live LiteSpeed origin ignores rewrites in the ErrorDocument subrequest.
+    expect(htaccess).not.toContain('REDIRECT_STATUS');
   });
 
   test('redirects www to the apex and preserves the request path and query', () => {

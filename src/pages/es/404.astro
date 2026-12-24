@@ -1,8 +1,8 @@
 ---
 // Spanish 404 page (issue #72). Renders the shared 404 component under an
 // /es/ route so Astro emits a server document whose lang and copy are
-// Spanish from the first byte; public/.htaccess serves it for unknown /es/*
-// paths inside the ErrorDocument subrequest, keeping the 404 status.
+// Spanish from the first byte; public/es/.htaccess serves it for unknown
+// /es/* paths as their ErrorDocument, keeping the 404 status.
 import NotFound from '../404.astro';
 ---
 
