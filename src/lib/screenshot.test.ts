@@ -84,6 +84,10 @@ describe('native screenshot delivery contract', () => {
         expect(parsed.map((c) => c.width)).toEqual(widthsFor(HOME_SCREENSHOTS[index + 1].width));
         expect(img.sizes.length).toBeGreaterThan(0);
         for (const c of parsed) {
+          // Browsers pick from srcset, so every candidate needs the content
+          // token too, not only src (issue #76).
+          const [path, query] = c.url.split('?');
+          expect(query, `${locale} gallery ${c.url}`).toBe(`v=${assetToken(path.slice(1), root)}`);
           expect((await sharp(join(root, 'dist', c.url.split('?')[0])).metadata()).width).toBe(c.width);
         }
       }
