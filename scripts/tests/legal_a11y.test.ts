@@ -147,6 +147,148 @@ test('no analytics host is contacted before the visitor chooses', async () => {
   }
 });
 
+test('unknown route under /es/ renders the Spanish 404 in the real DOM (issue #89)', async () => {
+  const { context, page } = await newPage();
+  try {
+    const response = await page.goto(`${origin}/es/ruta-inexistente`, { waitUntil: 'domcontentloaded' });
+    expect(response?.status()).toBe(404);
+    const info = await page.evaluate(() => ({
+      lang: document.documentElement.lang,
+      heading: document.querySelector('#omnimon-not-found-h1')?.textContent?.trim(),
+      esActive: document.querySelector('#omnimon-lang-es')?.classList.contains('is-active'),
+      esHref: document.querySelector('#omnimon-lang-es')?.getAttribute('href'),
+      enHref: document.querySelector('#omnimon-lang-en')?.getAttribute('href'),
+      navHome: document.querySelector('#omnimon-nav-home')?.getAttribute('href'),
+      footerHome: document.querySelector('#omnimon-footer-home')?.getAttribute('href'),
+    }));
+    expect(info.lang).toBe('es');
+    expect(info.heading).toContain('No encontramos');
+    expect(info.esActive).toBe(true);
+    expect(info.esHref).toBe('/es/ruta-inexistente');
+    expect(info.enHref).toBe('/');
+    expect(info.navHome).toBe('/es/');
+    expect(info.footerHome).toBe('/es/');
+  } finally {
+    await context.close();
+  }
+}, 30_000);
+
+test('cookie consent full cycle: reject, cancel prefs, granular save and re-accept (issue #89)', async () => {
+  const { context, page } = await newPage();
+  try {
+    await page.addInitScript(() => {
+      const w = window as unknown as { __omnimonConsentEvents?: unknown[] };
+      w.__omnimonConsentEvents = [];
+      window.addEventListener('omnimon-cookie-consent', (event) => {
+        w.__omnimonConsentEvents?.push((event as CustomEvent).detail?.accepted);
+      });
+    });
+    const posthogRequests: string[] = [];
+    page.on('request', (req) => {
+      if (/posthog/i.test(req.url())) posthogRequests.push(req.url());
+    });
+    const storedAccepted = () =>
+      page.evaluate(() => {
+        const raw = localStorage.getItem('omnimon-cookie-consent');
+        return raw ? (JSON.parse(raw) as { accepted?: unknown }).accepted : null;
+      });
+    const consentEvents = () =>
+      page.evaluate(() => (window as unknown as { __omnimonConsentEvents?: unknown[] }).__omnimonConsentEvents ?? []);
+    const bannerHidden = () =>
+      page.waitForFunction(() => {
+        const el = document.querySelector('[data-omnimon-cookie-banner]');
+        return !!el && getComputedStyle(el).display === 'none';
+      });
+
+    await page.goto(`${origin}/`, { waitUntil: 'domcontentloaded' });
+
+    // Reject: essentials only. Decision persists, the real consent event is
+    // emitted with accepted=false and nothing reaches PostHog without consent.
+    await page.locator('[data-omnimon-banner-reject]').click();
+    await page.waitForFunction(
+      () => localStorage.getItem('omnimon-cookie-consent')?.includes('"accepted":false') === true,
+    );
+    await bannerHidden();
+    expect(await storedAccepted()).toBe(false);
+    expect(await consentEvents()).toEqual([false]);
+    expect(posthogRequests).toEqual([]);
+
+    // Cancel preferences without changes: the stored decision must not move.
+    await page.locator('[data-omnimon-cookie-reopen]').first().click();
+    expect(await page.locator('[data-omnimon-cookie-prefs]').isVisible()).toBe(true);
+    await page.locator('[data-omnimon-prefs-cancel]').click();
+    // Cancel returns to the banner's main view; the decision stays untouched.
+    await page.waitForFunction(() => {
+      const b = document.querySelector('[data-omnimon-cookie-banner]');
+      const p = document.querySelector('[data-omnimon-cookie-prefs]');
+      return (
+        !!b &&
+        getComputedStyle(b).display !== 'none' &&
+        !!p &&
+        getComputedStyle(p).display === 'none'
+      );
+    });
+    expect(await storedAccepted()).toBe(false);
+    expect(await consentEvents()).toEqual([false]);
+
+    // Re-accept through granular preferences: the event fires again with
+    // accepted=true (the opt-out must not stick silently).
+    await page.locator('[data-omnimon-cookie-reopen]').first().click();
+    await page.locator('[data-omnimon-prefs-analytics]').check();
+    await page.locator('[data-omnimon-prefs-save]').click();
+    await page.waitForFunction(
+      () => localStorage.getItem('omnimon-cookie-consent')?.includes('"accepted":true') === true,
+    );
+    await bannerHidden();
+    expect(await storedAccepted()).toBe(true);
+    expect(await consentEvents()).toEqual([false, true]);
+
+    // The decision survives a reload and the banner stays down.
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    expect(await storedAccepted()).toBe(true);
+    expect(await page.locator('[data-omnimon-cookie-banner]').isVisible()).toBe(false);
+  } finally {
+    await context.close();
+  }
+}, 30_000);
+
+test('theme toggle flips the visible theme and persists across reload (issue #89)', async () => {
+  // Deliberately no seeded theme: newPage() seeds 'light' on every load,
+  // which would mask the toggle's own persistence across reload.
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const page = await context.newPage();
+  try {
+    await page.goto(`${origin}/`, { waitUntil: 'domcontentloaded' });
+    const wasDark = await page.evaluate(() => document.documentElement.classList.contains('dark'));
+    const bgVar = () =>
+      page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--bg-base').trim());
+    const bgBefore = await bgVar();
+
+    await page.locator('#theme-toggle').click();
+    await page.waitForFunction(
+      (was) => document.documentElement.classList.contains('dark') !== was,
+      wasDark,
+    );
+    const stored = await page.evaluate(() => localStorage.getItem('omnimon-theme'));
+    expect(stored).toBe(wasDark ? 'light' : 'dark');
+    const bgAfter = await bgVar();
+    expect(bgBefore).not.toBe('');
+    expect(bgAfter).not.toBe(bgBefore);
+
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(
+      (expectedDark) => document.documentElement.classList.contains('dark') === expectedDark,
+      !wasDark,
+    );
+    const darkAfterReload = await page.evaluate(() => document.documentElement.classList.contains('dark'));
+    expect(darkAfterReload).toBe(!wasDark);
+    const bgReload = await bgVar();
+    expect(bgReload).toBe(bgAfter);
+  } finally {
+    await context.close();
+  }
+}, 30_000);
+
 test('key routes have no serious or critical axe violations in light and dark at 360px', async () => {
   for (const theme of ['light', 'dark'] as const) {
     const { context, page } = await newPage({ width: 360, theme });

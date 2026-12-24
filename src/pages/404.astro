@@ -20,43 +20,52 @@ const nf = notFoundCopy(lang);
 	</main>
 	<script is:inline>
 		(function () {
-			try {
-				var path = location.pathname || '/';
-				var es = path === '/es' || path.indexOf('/es/') === 0;
-				if (!es) return;
-				document.documentElement.lang = 'es';
-				var h1 = document.getElementById('omnimon-not-found-h1');
-				var lead = document.getElementById('omnimon-not-found-lead');
-				var home = document.getElementById('omnimon-not-found-home');
-				if (h1) h1.textContent = 'No encontramos esa página';
-				if (lead) lead.textContent = 'Esa ruta no existe. Vuelve al inicio o al blog.';
-				if (home) {
-					home.setAttribute('href', '/es/');
-					home.textContent = 'Inicio';
-				}
-				var navHome = document.getElementById('omnimon-nav-home');
-				var navBlog = document.getElementById('omnimon-nav-blog');
-				var footerHome = document.getElementById('omnimon-footer-home');
-				if (navHome) navHome.setAttribute('href', '/es/');
-				if (navBlog) navBlog.setAttribute('href', '/es/blog/');
-				if (footerHome) {
-					footerHome.setAttribute('href', '/es/');
-					footerHome.textContent = 'Inicio';
-				}
-				var langEn = document.getElementById('omnimon-lang-en');
-				var langEs = document.getElementById('omnimon-lang-es');
-				if (langEn) {
-					langEn.classList.remove('is-active');
-					langEn.removeAttribute('aria-current');
-					langEn.setAttribute('href', '/');
-				}
-				if (langEs) {
-					langEs.classList.add('is-active');
-					langEs.setAttribute('aria-current', 'page');
-					langEs.setAttribute('href', path);
-				}
-				document.title = 'Página no encontrada | OmniMon';
-			} catch (_) {}
+			function localize() {
+				try {
+					var path = location.pathname || '/';
+					var es = path === '/es' || path.indexOf('/es/') === 0;
+					if (!es) return;
+					document.documentElement.lang = 'es';
+					var h1 = document.getElementById('omnimon-not-found-h1');
+					var lead = document.getElementById('omnimon-not-found-lead');
+					var home = document.getElementById('omnimon-not-found-home');
+					if (h1) h1.textContent = 'No encontramos esa página';
+					if (lead) lead.textContent = 'Esa ruta no existe. Vuelve al inicio o al blog.';
+					if (home) {
+						home.setAttribute('href', '/es/');
+						home.textContent = 'Inicio';
+					}
+					var navHome = document.getElementById('omnimon-nav-home');
+					var navBlog = document.getElementById('omnimon-nav-blog');
+					var footerHome = document.getElementById('omnimon-footer-home');
+					if (navHome) navHome.setAttribute('href', '/es/');
+					if (navBlog) navBlog.setAttribute('href', '/es/blog/');
+					if (footerHome) {
+						footerHome.setAttribute('href', '/es/');
+						footerHome.textContent = 'Inicio';
+					}
+					var langEn = document.getElementById('omnimon-lang-en');
+					var langEs = document.getElementById('omnimon-lang-es');
+					if (langEn) {
+						langEn.classList.remove('is-active');
+						langEn.removeAttribute('aria-current');
+						langEn.setAttribute('href', '/');
+					}
+					if (langEs) {
+						langEs.classList.add('is-active');
+						langEs.setAttribute('aria-current', 'page');
+						langEs.setAttribute('href', path);
+					}
+					document.title = 'Página no encontrada | OmniMon';
+				} catch (_) {}
+			}
+			// This script sits in the page slot, before the Layout footer is
+			// parsed: defer until the full DOM exists so footer links localize.
+			if (document.readyState === 'loading') {
+				document.addEventListener('DOMContentLoaded', localize);
+			} else {
+				localize();
+			}
 		})();
 	</script>
 </Layout>
