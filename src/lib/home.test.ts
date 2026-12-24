@@ -4,6 +4,16 @@ import { describe, expect, test } from 'bun:test';
 import { OMNIMON_VERSION, PUBLISHED_VERSION } from '../consts';
 import { HOME_SCREENSHOT_VERSION, homeCopy } from './home';
 
+// Rendered-output contract: these checks read the built HTML in dist/, not
+// template literals in HomePage.astro, so an interpolation broken elsewhere
+// (consts, copy modules) fails here instead of passing on the source text.
+function builtHome(locale: 'en' | 'es'): string {
+  return readFileSync(
+    join(import.meta.dir, '../../dist', locale === 'es' ? 'es/index.html' : 'index.html'),
+    'utf8',
+  );
+}
+
 describe('home copy', () => {
   test('english and spanish homes are distinct documents', () => {
     expect(homeCopy.en.lang).toBe('en');
@@ -18,11 +28,13 @@ describe('home copy', () => {
   });
 
   test('download copy and checksum example use the published version', () => {
-    const page = readFileSync(join(import.meta.dir, '../components/HomePage.astro'), 'utf8');
     expect(homeCopy.en.downloadLead).toContain(`v${PUBLISHED_VERSION}`);
     expect(homeCopy.es.downloadLead).toContain(`v${PUBLISHED_VERSION}`);
-    expect(page).toContain('OmniMon-${PUBLISHED_VERSION}-macOS-Universal.dmg');
-    expect(page).toContain('shasum -a 256 {macosDmg}');
+    for (const locale of ['en', 'es'] as const) {
+      const html = builtHome(locale);
+      expect(html).toContain(`OmniMon-${PUBLISHED_VERSION}-macOS-Universal.dmg`);
+      expect(html).toContain(`shasum -a 256 OmniMon-${PUBLISHED_VERSION}-macOS-Universal.dmg`);
+    }
   });
 
   test('both locales advertise the current version and a real screenshot', () => {
@@ -58,13 +70,14 @@ describe('home copy', () => {
       expect(copy.downloadH2).not.toContain(OMNIMON_VERSION);
       expect(copy.downloadLead).toContain(`v${PUBLISHED_VERSION}`);
     }
-    const page = readFileSync(join(import.meta.dir, '../components/HomePage.astro'), 'utf8');
-    expect(page).toContain('OmniMon {OMNIMON_VERSION}');
-    expect(page).not.toContain('pre-release');
+    for (const locale of ['en', 'es'] as const) {
+      const html = builtHome(locale);
+      expect(html).toContain(`OmniMon ${OMNIMON_VERSION}`);
+      expect(html.toLowerCase()).not.toContain('pre-release');
+    }
   });
 
   test('both locales and the terminal example use published CLI commands', () => {
-    const page = readFileSync(join(import.meta.dir, '../components/HomePage.astro'), 'utf8');
     for (const copy of [homeCopy.en, homeCopy.es]) {
       const commands = copy.flowItems.map(({ title }) => title);
       expect(commands).toContain('omnimon tui');
@@ -72,10 +85,21 @@ describe('home copy', () => {
       expect(commands).not.toContain('omnimon monitor');
       expect(commands).not.toContain('omnimon audit --security');
     }
-    expect(page).toContain('cargo run -p cli -- tui');
-    expect(page).toContain('cargo run -p cli -- doctor');
-    expect(page).toContain('cargo run -p cli -- status --format json');
-    expect(page).not.toContain('snapshotLine');
-    expect(page).not.toContain('Starting security audit');
+    for (const locale of ['en', 'es'] as const) {
+      const html = builtHome(locale);
+      expect(html).toContain('cargo run -p cli -- tui');
+      expect(html).toContain('cargo run -p cli -- doctor');
+      expect(html).toContain('cargo run -p cli -- status --format json');
+      expect(html).not.toContain('snapshotLine');
+      expect(html).not.toContain('Starting security audit');
+    }
+  });
+
+  test('the FAQ describes stable features, not the current release (issue #84)', () => {
+    for (const copy of [homeCopy.en, homeCopy.es]) {
+      for (const faq of copy.faqs) {
+        expect(`${faq.question} ${faq.answer}`).not.toMatch(/\d+\.\d+\.\d+/);
+      }
+    }
   });
 });

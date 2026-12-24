@@ -8,7 +8,13 @@ interface Props {
 
 const { lang } = Astro.props;
 const copy = chromeCopy[lang];
-const path = Astro.url.pathname;
+const rawPath = Astro.url.pathname;
+// Issue #91: on the built 404 page Astro.url pathname is the 404 route
+// itself; linking EN to it produces a dead /404/ href. Treat the 404
+// route as the locale root so EN -> / and ES -> /es/ in static HTML
+// (the 404 page script still localizes runtime /es/* visits).
+const path =
+	rawPath === '/404/' || rawPath === '/404.html' ? '/' : rawPath;
 const enHref = lang === 'en' ? path : switchLocalePath(path, 'es');
 const esHref = lang === 'es' ? path : switchLocalePath(path, 'en');
 ---

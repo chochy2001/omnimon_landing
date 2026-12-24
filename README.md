@@ -35,6 +35,7 @@ bash scripts/tests/png_compare_test.sh
 bash scripts/tests/robots_check_test.sh
 bash scripts/tests/deploy_asset_gate_test.sh
 bash scripts/tests/deploy_strict_contract_test.sh
+bash scripts/tests/deploy_smoke_probe_test.sh
 bash scripts/tests/version_json_test.sh
 ```
 
@@ -76,7 +77,7 @@ omnimon_landing/
 
 ## CI & Live Deploy (`https://omnimon.com.mx`)
 
-- **CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml))**: Runs on GitHub-hosted `ubuntu-latest` (`bun install --frozen-lockfile`, `bun audit`, `bun run build`, Playwright Chromium install, `bun run test`, and all 6 `scripts/tests/*_test.sh` contract suites).
+- **CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml))**: Runs on GitHub-hosted `ubuntu-latest` (`bun install --frozen-lockfile`, `bun audit`, `bun run build`, Playwright Chromium install, `bun run test`, and all 8 `scripts/tests/*_test.sh` contract suites).
 - **CD ([`.github/workflows/deploy-hostinger.yml`](.github/workflows/deploy-hostinger.yml))**: Runs on GitHub-hosted `ubuntu-latest` (`environment: production`), triggered automatically via `workflow_run` when `Landing CI` succeeds on a push to `main` (or manually via `workflow_dispatch` with a 40-char `release_sha`).
 - **Verification guarantees**:
   - Strict FTPS TLS hostname verification (`HOSTINGER_FTPS_HOST` under `*.hstgr.io` via `--connect-to` to `FTP_HOST`, `scripts/ftps_identity.sh`) before sending credentials.

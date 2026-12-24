@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { PUBLISHED_VERSION } from '../../src/consts';
 import { HOME_SCREENSHOT_VERSION } from '../../src/lib/home';
+import { switchLocalePath } from '../../src/lib/locale';
 import { buildReleaseSlug } from '../../src/lib/releases';
 
 // The OmniMon app repository moved from chochy2001/omnimon to CAPDESIS/omnimon.
@@ -16,7 +17,8 @@ import { buildReleaseSlug } from '../../src/lib/releases';
 // This reads the BUILT site (dist/), not the sources, so it also sees links that
 // come from the shared layout. CI runs `bun run build` before `bun run test`.
 
-const distDir = join(import.meta.dir, '..', '..', 'dist');
+// OMNIMON_DIST lets a negative control point the same test at another build.
+const distDir = process.env.OMNIMON_DIST ?? join(import.meta.dir, '..', '..', 'dist');
 
 function htmlFiles(dir: string): string[] {
   const out: string[] = [];
@@ -156,5 +158,118 @@ describe('served pages link the OmniMon repository at its current owner', () => 
         expect(article).not.toHaveProperty('author');
       }
     }
+  });
+
+  test('the v6.4.1 spanish post title and h1 are in spanish, unlike the english one (issue #71)', () => {
+    const enHtml = readFileSync(join(distDir, 'blog', 'v6-4-1-release', 'index.html'), 'utf8');
+    const esHtml = readFileSync(join(distDir, 'es', 'blog', 'v6-4-1-release-es', 'index.html'), 'utf8');
+    const titleOf = (html: string) => html.match(/<title>([^<]*)<\/title>/)?.[1]?.replace(/\s*\|\s*Blog\s*$/, '');
+    const h1Of = (html: string) => html.match(/<h1[^>]*>([^<]*)<\/h1>/)?.[1];
+    expect(titleOf(esHtml)).toBeDefined();
+    expect(titleOf(esHtml)).not.toBe(titleOf(enHtml));
+    expect(titleOf(esHtml)).not.toContain('Reality Fix');
+    expect(h1Of(esHtml)).not.toBe(h1Of(enHtml));
+    expect(h1Of(esHtml)).not.toContain('Reality Fix');
+  });
+});
+
+describe('deployment docs stay consistent with the repository (issue #88)', () => {
+  const root = join(import.meta.dir, '..', '..');
+  const deploymentDoc = readFileSync(join(root, '.github', 'DEPLOYMENT.md'), 'utf8');
+  const deployWorkflow = readFileSync(join(root, '.github', 'workflows', 'deploy-hostinger.yml'), 'utf8');
+  const DENIES_SITEMAP = /ya no (lo )?emite/;
+
+  test('public/sitemap.xml is versioned in the repo (Astro copies public/ into dist/)', () => {
+    expect(existsSync(join(root, 'public', 'sitemap.xml'))).toBe(true);
+    expect(deploymentDoc).not.toMatch(DENIES_SITEMAP);
+    expect(deployWorkflow).not.toMatch(DENIES_SITEMAP);
+  });
+
+  test('any version quoted as current in DEPLOYMENT.md matches src/consts.ts', () => {
+    const quoted = deploymentDoc.match(/actualmente `\d+\.\d+\.\d+`/g) ?? [];
+    for (const mention of quoted) {
+      expect(mention).toContain(`\`${PUBLISHED_VERSION}\``);
+    }
+  });
+});
+
+describe('issue #95 canonical trailing slashes', () => {
+  test('no internal page href in dist lacks the trailing slash', () => {
+    const offenders = new Set<string>();
+    for (const file of htmlFiles(distDir)) {
+      const html = readFileSync(file, 'utf8');
+      for (const match of html.matchAll(/href="(\/[^"#?]*)"/g)) {
+        const href = match[1];
+        if (/\.[a-z0-9]+$/i.test(href)) continue; // asset files, not pages
+        if (!href.endsWith('/')) offenders.add(href);
+      }
+    }
+    expect([...offenders].sort()).toEqual([]);
+  });
+});
+
+describe('issue #91 404 language switcher', () => {
+  test('built 404 page links EN to / and ES to /es/ (never /404/)', () => {
+    const html = readFileSync(join(distDir, '404.html'), 'utf8');
+    const hrefOf = (id: string) =>
+      html.match(new RegExp(`id="${id}"[^>]*href="([^"]*)"`))?.[1];
+    expect(hrefOf('omnimon-lang-en')).toBe('/');
+    expect(hrefOf('omnimon-lang-es')).toBe('/es/');
+    expect(html).not.toContain('href="/404/"');
+  });
+});
+
+describe('hreflang x-default points at the English URL of the same page (issue #86)', () => {
+  const root = join(import.meta.dir, '..', '..');
+  const sitemap = readFileSync(join(root, 'public', 'sitemap.xml'), 'utf8');
+  const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+
+  test('every sitemap page declares x-default as its own English canonical URL', () => {
+    expect(locs.length).toBeGreaterThan(0);
+    for (const loc of locs) {
+      const url = new URL(loc);
+      const isEs = url.pathname === '/es/' || url.pathname.startsWith('/es/');
+      const englishPath = isEs ? switchLocalePath(url.pathname, 'es') : url.pathname;
+      const expected = new URL(englishPath, url.origin).toString();
+      const html = readFileSync(join(distDir, url.pathname, 'index.html'), 'utf8');
+      const xDefault = html.match(/<link[^>]+hreflang="x-default"[^>]+href="([^"]+)"/)?.[1];
+      expect(xDefault, `${url.pathname} x-default`).toBe(expected);
+    }
+  });
+});
+
+describe('every internal href in the built site resolves to a file (issue #91)', () => {
+  // A link resolves when it names a file, or a directory with an index.html,
+  // exactly as the static host serves it. Query and fragment are ignored.
+  function resolves(href: string, page: string): boolean {
+    const pathname = href.split('#')[0].split('?')[0];
+    if (pathname === '') return true;
+    const pageUrl = '/' + relative(distDir, page).replace(/index\.html$/, '');
+    const target = new URL(pathname, `http://x${pageUrl}`).pathname;
+    const file = join(distDir, decodeURIComponent(target));
+    if (existsSync(file) && statSync(file).isFile()) return true;
+    return existsSync(join(file, 'index.html'));
+  }
+
+  const pages = existsSync(distDir) ? htmlFiles(distDir) : [];
+
+  test('collects internal links from every built page', () => {
+    expect(pages.length).toBeGreaterThanOrEqual(25);
+  });
+
+  test('no built page links to an internal path that does not exist in dist', () => {
+    const broken: string[] = [];
+    let checked = 0;
+    for (const page of pages) {
+      const html = readFileSync(page, 'utf8');
+      for (const match of html.matchAll(/<a\b[^>]*?\shref="([^"]*)"/g)) {
+        const href = match[1];
+        if (/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(href)) continue;
+        checked += 1;
+        if (!resolves(href, page)) broken.push(`${relative(distDir, page)} -> ${href}`);
+      }
+    }
+    expect(checked).toBeGreaterThan(100);
+    expect(broken).toEqual([]);
   });
 });

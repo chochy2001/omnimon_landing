@@ -17,6 +17,16 @@ RewriteRule ^terminos/?$ /es/terms/ [R=301,L]
 # Serve the product 404 (Layout + EN/ES + theme), not the Hostinger stock page.
 ErrorDocument 404 /404.html
 
+# Spanish 404s come from the localized server document (issue #72): this
+# rewrite only fires inside the ErrorDocument subrequest
+# (REDIRECT_STATUS=404), where retargeting keeps the 404 status, the
+# original request URI and the response headers. The alias redirects above
+# run before any 404 exists and are unaffected.
+RewriteCond %{ENV:REDIRECT_STATUS} 404
+RewriteCond %{THE_REQUEST} ^[A-Z]+\ /es(/|\ |\?) [NC]
+RewriteCond %{REQUEST_URI} !^/es/404/index\.html$ [NC]
+RewriteRule .* /es/404/index.html [END]
+
 # Security headers
 # NOTE: Hostinger's hcdn CDN (static hosting) may or may not honour
 # mod_headers directives. Verify with `curl -I https://omnimon.com.mx/`

@@ -8,18 +8,18 @@ import {
 
 describe('legal routes', () => {
   test('english privacy and terms are unprefixed', () => {
-    expect(legalHref('en', 'privacy')).toBe('/privacy');
-    expect(legalHref('en', 'terms')).toBe('/terms');
+    expect(legalHref('en', 'privacy')).toBe('/privacy/');
+    expect(legalHref('en', 'terms')).toBe('/terms/');
   });
 
   test('spanish privacy and terms live under /es', () => {
-    expect(legalHref('es', 'privacy')).toBe('/es/privacy');
-    expect(legalHref('es', 'terms')).toBe('/es/terms');
+    expect(legalHref('es', 'privacy')).toBe('/es/privacy/');
+    expect(legalHref('es', 'terms')).toBe('/es/terms/');
   });
 
   test('cookies policy lives next to privacy in both locales', () => {
-    expect(legalHref('en', 'cookies')).toBe('/cookies');
-    expect(legalHref('es', 'cookies')).toBe('/es/cookies');
+    expect(legalHref('en', 'cookies')).toBe('/cookies/');
+    expect(legalHref('es', 'cookies')).toBe('/es/cookies/');
   });
 });
 

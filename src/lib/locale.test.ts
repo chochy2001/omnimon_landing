@@ -52,6 +52,16 @@ describe('locale chrome', () => {
     expect(localeFromPath('/es/does-not-exist')).toBe('es');
   });
 
+  test('server 404 documents are born in their language without JS (issue #72)', () => {
+    const es = readFileSync(join(import.meta.dir, '../../dist/es/404/index.html'), 'utf8');
+    expect(es).toContain('<html lang="es"');
+    expect(es).toContain('<title>Página no encontrada | OmniMon</title>');
+    expect(es).toContain('No encontramos esa página');
+    const en = readFileSync(join(import.meta.dir, '../../dist/404.html'), 'utf8');
+    expect(en).toContain('<html lang="en"');
+    expect(en).toContain('<title>Page not found | OmniMon</title>');
+  });
+
   test('language switch maps home, legal, blog index and release posts', () => {
     expect(switchLocalePath('/', 'en')).toBe('/es/');
     expect(switchLocalePath('/es/', 'es')).toBe('/');

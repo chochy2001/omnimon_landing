@@ -8,6 +8,7 @@ export type ChromeCopy = {
   theme: string;
   menu: string;
   closeMenu: string;
+  latestRelease: string;
   langEn: string;
   langEs: string;
   langGroup: string;
@@ -26,6 +27,7 @@ export const chromeCopy: Record<ConsentLocale, ChromeCopy> = {
     theme: 'Toggle color theme',
     menu: 'Open menu',
     closeMenu: 'Close menu',
+    latestRelease: 'Latest published release',
     langEn: 'EN',
     langEs: 'ES',
     langGroup: 'Language',
@@ -42,6 +44,7 @@ export const chromeCopy: Record<ConsentLocale, ChromeCopy> = {
     theme: 'Cambiar tema de color',
     menu: 'Abrir menú',
     closeMenu: 'Cerrar menú',
+    latestRelease: 'Última versión publicada',
     langEn: 'EN',
     langEs: 'ES',
     langGroup: 'Idioma',

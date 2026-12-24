@@ -28,12 +28,21 @@ describe('brand assets', () => {
     expect(png[25]).toBe(2);
   });
 
-  test('Layout.astro cache-busts favicons with the build SHA query', () => {
-    const layout = readFileSync(join(import.meta.dir, '../layouts/Layout.astro'), 'utf8');
-    expect(layout).toContain('favicon.svg?v=');
-    expect(layout).toContain('favicon-32.png?v=');
-    expect(layout).toContain('favicon.ico?v=');
-    expect(layout).toContain('apple-touch-icon.png?v=');
-    expect(layout).toContain('src={`/favicon.svg?v=${buildSha}`}');
+  test('built pages cache-bust all four favicons with one shared query token', () => {
+    // The token value comes from the build (SHA in CI, "dev" locally); the
+    // rendered-output contract is that every favicon href carries the same
+    // non-empty ?v= token in the built HTML, not a template literal.
+    const html = readFileSync(join(import.meta.dir, '../../dist/index.html'), 'utf8');
+    const hrefs = [...html.matchAll(/\/(favicon\.svg|favicon-32\.png|favicon\.ico|apple-touch-icon\.png)\?v=([^"\s]+)/g)];
+    // favicon.svg also appears as the in-page logo, so compare the name SET.
+    expect([...new Set(hrefs.map((match) => match[1]))].sort()).toEqual([
+      'apple-touch-icon.png',
+      'favicon-32.png',
+      'favicon.ico',
+      'favicon.svg',
+    ]);
+    const tokens = new Set(hrefs.map((match) => match[2]));
+    expect(tokens.size).toBe(1);
+    expect([...tokens][0]).not.toBe('');
   });
 });

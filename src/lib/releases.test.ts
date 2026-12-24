@@ -38,6 +38,15 @@ describe('release metadata', () => {
     expect(latestReleasePostEs.date).toBe(RELEASE_DATE_ES);
   });
 
+  test('the v6.4.1 spanish preview title is translated, unlike the english one (issue #71)', () => {
+    const en = publishedPosts('en').find((p) => p.slug === 'v6-4-1-release');
+    const es = publishedPosts('es').find((p) => p.slug === 'v6-4-1-release-es');
+    expect(en).toBeDefined();
+    expect(es).toBeDefined();
+    expect(es!.title).not.toBe(en!.title);
+    expect(es!.title).not.toContain('Reality Fix');
+  });
+
   test('blog indexes only list posts that have pages', () => {
     const pages = join(import.meta.dir, '../pages');
     for (const post of publishedPosts('en')) {
@@ -83,6 +92,28 @@ describe('release metadata', () => {
       expect(body).not.toContain('6.6.6');
       expect(body.toLowerCase()).not.toContain('pre-release');
     }
+  });
+
+  test('current release posts link the published tag and carry no stale references', () => {
+    // Reads the built posts (dist/), following the current-release constants
+    // rather than a fixed slug, so the check moves with OMNIMON_VERSION.
+    const en = readFileSync(
+      join(import.meta.dir, '../../dist/blog', buildReleaseSlug(OMNIMON_VERSION), 'index.html'),
+      'utf8',
+    );
+    const es = readFileSync(
+      join(import.meta.dir, '../../dist/es/blog', buildReleaseSlug(OMNIMON_VERSION, 'es'), 'index.html'),
+      'utf8',
+    );
+    for (const body of [en, es]) {
+      expect(body).toContain(RELEASE_DATE);
+      expect(body).toContain(`v${OMNIMON_VERSION}`);
+      expect(body).toContain(`releases/tag/v${OMNIMON_VERSION}`);
+      expect(body).toContain('releases/latest');
+      expect(body).not.toContain('6.6.6');
+      expect(body.toLowerCase()).not.toContain('pre-release');
+    }
+    expect(es).toContain(RELEASE_DATE_ES);
   });
 
   test('v6.8.0 posts document pid+start_time kill identity and published v6.8.0 installers', () => {

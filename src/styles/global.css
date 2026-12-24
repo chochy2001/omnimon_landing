@@ -62,12 +62,13 @@
 	color-scheme: light;
 	--bg-base: #f3f7fc;
 	--bg-elevated: rgba(255, 255, 255, 0.9);
+	--bg-surface-solid: #ffffff;
 	--bg-code: #0b1220;
 	--surface-border: rgba(15, 40, 70, 0.14);
 	--surface-strong: rgba(15, 40, 70, 0.2);
 	--text-main: #0b1220;
 	--text-soft: #4a5d73;
-	--text-faint: #6b7f96;
+	--text-faint: #4c5f75;
 	--accent: #c2410c;
 	--accent-soft: #15803d;
 	--accent-cyan: #0e7490;
@@ -81,6 +82,7 @@ html.dark {
 	color-scheme: dark;
 	--bg-base: #060a14;
 	--bg-elevated: rgba(12, 22, 38, 0.78);
+	--bg-surface-solid: #0c1626;
 	--bg-code: #04080f;
 	--surface-border: rgba(120, 152, 190, 0.18);
 	--surface-strong: rgba(148, 163, 184, 0.22);
@@ -176,8 +178,8 @@ details > summary::-webkit-details-marker {
 
 .nav-icon-btn {
 	display: inline-flex;
-	height: 2.25rem;
-	width: 2.25rem;
+	height: 2.75rem;
+	width: 2.75rem;
 	align-items: center;
 	justify-content: center;
 	border-radius: 9999px;
@@ -206,7 +208,8 @@ details > summary::-webkit-details-marker {
 
 .lang-pill__opt {
 	display: inline-flex;
-	min-width: 1.75rem;
+	min-width: 2.75rem;
+	min-height: 2.75rem;
 	align-items: center;
 	justify-content: center;
 	border-radius: 9999px;
@@ -216,9 +219,20 @@ details > summary::-webkit-details-marker {
 
 .lang-pill__opt.is-active,
 .lang-pill__opt[aria-current="page"] {
-	background: color-mix(in srgb, var(--accent-cyan) 16%, transparent);
+	/* Issue #93: 16% tint put --accent-cyan text at 4.26:1 on the pill;
+	   8% keeps the tint visible and clears AA (4.77:1). */
+	background: color-mix(in srgb, var(--accent-cyan) 8%, transparent);
 	color: var(--accent-cyan);
 	border: 1px solid color-mix(in srgb, var(--accent-cyan) 35%, transparent);
+}
+
+/* Issue #90: one consistent keyboard-focus ring for interactive chrome
+   (nav/footer links, buttons, summaries) in both themes. */
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible {
+	outline: 2px solid var(--accent-cyan);
+	outline-offset: 2px;
 }
 
 .theme-toggle {
@@ -253,8 +267,18 @@ html.dark #theme-toggle-moon {
 	padding: 0.75rem;
 	border-radius: 1rem;
 	border: 1px solid var(--surface-border);
-	background: var(--bg-elevated);
+	background: var(--bg-surface-solid);
 	box-shadow: var(--shadow-glow);
+}
+
+.nav-panel a {
+	display: flex;
+	min-height: 2.75rem;
+	align-items: center;
+}
+
+.nav-panel a.rounded-full {
+	justify-content: center;
 }
 
 .screenshot-frame {
@@ -277,7 +301,7 @@ html.dark #theme-toggle-moon {
 }
 
 .cookie-banner {
-	background: var(--bg-elevated);
+	background: var(--bg-surface-solid);
 	color: var(--text-main);
 	border-top: 1px solid var(--surface-border);
 	box-shadow: 0 -12px 40px color-mix(in srgb, var(--bg-base) 55%, transparent);
@@ -325,9 +349,20 @@ html:not(.dark) .text-emerald-300 {
 	color: var(--accent-soft);
 }
 
-html:not(.dark) .text-orange-200,
 html:not(.dark) .text-orange-300 {
 	color: var(--accent);
+}
+
+/* Issue #93: on the orange-500/20 badge tint, --accent reaches only
+   3.91:1; orange-800 keeps the hue and clears AA (5.52:1). */
+html:not(.dark) .text-orange-200 {
+	color: #7c2d12;
+}
+
+/* Issue #93: slate-500 on the dark terminal card (bg-slate-950/70 over the
+   dark base) is 4.21:1; slate-400 clears AA there (7.83:1). */
+html.dark .text-slate-500 {
+	color: #94a3b8;
 }
 
 html:not(.dark) .bg-slate-950,
@@ -346,6 +381,22 @@ html:not(.dark) .border-slate-800\/80,
 html:not(.dark) .border-slate-700,
 html:not(.dark) .border-slate-700\/70 {
 	border-color: var(--surface-border);
+}
+
+/*
+ * Issue #92: long inline code spans in posts must wrap instead of forcing
+ * document-level horizontal overflow at narrow widths (their min-content
+ * otherwise stretches flex-column article children past the viewport).
+ * Scrollable <pre> blocks are keyboard-focusable (tabindex="0") and need a
+ * visible focus indicator in both themes.
+ */
+article code {
+	overflow-wrap: anywhere;
+}
+
+pre[tabindex]:focus-visible {
+	outline: 2px solid var(--accent-cyan);
+	outline-offset: 2px;
 }
 
 /*

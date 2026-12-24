@@ -7,6 +7,9 @@ export const COOKIE_CONSENT_KEY = 'omnimon-cookie-consent';
 export const COOKIE_CONSENT_EVENT = 'omnimon-cookie-consent';
 export const COOKIE_CONSENT_VERSION = 1;
 export const COOKIE_CONSENT_DURATION_MS = 365 * 24 * 60 * 60 * 1000;
+// Clock-skew tolerance for records stamped in the future (issue #75): a
+// timestamp beyond this is rejected instead of living forever.
+export const COOKIE_CONSENT_MAX_FUTURE_SKEW_MS = 24 * 60 * 60 * 1000;
 
 export type ConsentRecord = {
   accepted: boolean;
@@ -48,9 +51,9 @@ export const CONSENT_STRINGS: Record<
     privacy: 'Política de privacidad',
     terms: 'Términos',
     cookies: 'Política de cookies',
-    privacyHref: '/es/privacy',
-    termsHref: '/es/terms',
-    cookiesHref: '/es/cookies',
+    privacyHref: '/es/privacy/',
+    termsHref: '/es/terms/',
+    cookiesHref: '/es/cookies/',
     prefsTitle: 'Preferencias de cookies',
     prefsNecessary: 'Esenciales: siempre activas. Guardan tu elección, tema e idioma en este navegador.',
     prefsAnalytics: 'Analítica (PostHog): mide visitas e interacciones. Solo se carga si la activas.',
@@ -67,9 +70,9 @@ export const CONSENT_STRINGS: Record<
     privacy: 'Privacy policy',
     terms: 'Terms',
     cookies: 'Cookie policy',
-    privacyHref: '/privacy',
-    termsHref: '/terms',
-    cookiesHref: '/cookies',
+    privacyHref: '/privacy/',
+    termsHref: '/terms/',
+    cookiesHref: '/cookies/',
     prefsTitle: 'Cookie preferences',
     prefsNecessary: 'Essentials: always on. They store your choice, theme, and language in this browser.',
     prefsAnalytics: 'Analytics (PostHog): measures visits and interactions. Loads only if you enable it.',
@@ -97,13 +100,19 @@ export function parseConsent(
   try {
     const parsed = JSON.parse(raw) as Partial<ConsentRecord>;
     const ts = Number(parsed && parsed.timestamp);
-    if (!Number.isFinite(ts) || nowMs - ts > durationMs) {
+    const version = Number(parsed && parsed.version);
+    if (
+      !Number.isFinite(ts) ||
+      nowMs - ts > durationMs ||
+      ts > nowMs + COOKIE_CONSENT_MAX_FUTURE_SKEW_MS ||
+      version !== COOKIE_CONSENT_VERSION
+    ) {
       return null;
     }
     return {
       accepted: parsed.accepted === true,
       timestamp: ts,
-      version: Number(parsed.version) || COOKIE_CONSENT_VERSION,
+      version,
     };
   } catch {
     return null;

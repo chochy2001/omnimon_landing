@@ -12,7 +12,8 @@ produccion detras de `main` sin que nadie pudiera medir cuanto. Lo medido ese
 dia contra el origen publico:
 
 - `https://omnimon.com.mx/` servia `OmniMon 6.3.0`, mientras `src/consts.ts` en
-  `main` ya declaraba una version posterior (actualmente `6.8.1`).
+  `main` ya declaraba una version posterior (`OMNIMON_VERSION` en
+  `src/consts.ts`).
 - `/privacy/`, `/terms/`, `/es/privacy/` y `/es/terms/` respondian `404` aunque
   existen en `main` desde `ed56bcc`.
 - `/blog/v6-6-0-release/` y `/blog/v6-7-0-release/` respondian `404`, igual que
@@ -142,9 +143,11 @@ origen ya sirve.
    huella. Una subida parcial que deje la raiz nueva y el resto viejo tambien
    falla.
 4. **Smoke de rutas reales.** Las rutas salen del `dist` recien construido, no
-   de una lista escrita a mano ni del sitemap del origen: ese sitemap lo dejo un
-   despliegue manual viejo, ya no lo emite este build y describe un sitio que no
-   es el que se publica. Todas deben responder `200`, y una ruta inexistente
+   de una lista escrita a mano ni de `public/sitemap.xml`: ese sitemap sí forma
+   parte de este build (esta versionado en el repo y Astro copia `public/` a
+   `dist/`), pero es una lista estatica de URLs que puede divergir del `dist`
+   real, asi que no sirve como fuente de rutas del smoke. Todas deben responder
+   `200`, y una ruta inexistente
    debe responder `404`.
 5. **Assets identicos al artefacto, byte a byte.** Se comprueba cada fichero de
    `dist` que no sea HTML y cada asset que referencia el HTML vivo: `200` y

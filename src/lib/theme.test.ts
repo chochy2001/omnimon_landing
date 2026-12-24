@@ -67,14 +67,16 @@ describe('light theme pale kicker remaps', () => {
     ['text-cyan-400', '--accent-cyan'],
     ['text-emerald-200', '--accent-soft'],
     ['text-emerald-300', '--accent-soft'],
-    ['text-orange-200', '--accent'],
+    ['text-orange-200', '#7c2d12'],
     ['text-orange-300', '--accent'],
     ['hover\\:text-sky-300:hover', '--accent-cyan'],
   ];
 
   test('remaps pale Tailwind kickers to light-theme tokens', () => {
     for (const [selector, token] of remaps) {
-      expect(lightRuleBody(css, selector)).toContain(`var(${token})`);
+      expect(lightRuleBody(css, selector)).toContain(
+        token.startsWith('#') ? token : `var(${token})`,
+      );
     }
   });
 
@@ -90,5 +92,72 @@ describe('light theme pale kicker remaps', () => {
       expect(contrastRatio(fg, bgBase)).toBeGreaterThanOrEqual(4.5);
       expect(contrastRatio(fg, elevated)).toBeGreaterThanOrEqual(4.5);
     }
+  });
+});
+
+function mixHex(fg: string, alpha: number, bg: string): string {
+  const parse = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const f = parse(fg);
+  const b = parse(bg);
+  return (
+    '#' +
+    f
+      .map((c, i) => Math.round(c * alpha + b[i] * (1 - alpha)).toString(16).padStart(2, '0'))
+      .join('')
+  );
+}
+
+function darkCssVarHex(css: string, name: string): string {
+  const start = css.indexOf('html.dark {');
+  expect(start).toBeGreaterThan(-1);
+  const block = css.slice(start, css.indexOf('\n}', start));
+  const match = block.match(new RegExp(`${name}:\\s*(#[0-9a-fA-F]{3,8})\\s*;`));
+  expect(match).toBeTruthy();
+  return match![1];
+}
+
+function remapHex(css: string, selector: string, dark: boolean): string | null {
+  const needle = dark ? `html.dark .${selector}` : `html:not(.dark) .${selector}`;
+  const idx = css.indexOf(needle);
+  if (idx < 0) return null;
+  const body = css.slice(css.indexOf('{', idx) + 1, css.indexOf('}', idx));
+  const literal = body.match(/#[0-9a-fA-F]{6}/);
+  if (literal) return literal[0];
+  const varMatch = body.match(/var\((--[\w-]+)\)/);
+  return varMatch ? cssVarHex(css, varMatch[1]) : null;
+}
+
+describe('issue #93 composite-surface contrast', () => {
+  const css = readFileSync(join(import.meta.dir, '../styles/global.css'), 'utf8');
+
+  test('active language pill meets AA on its tinted background (light)', () => {
+    const accentCyan = cssVarHex(css, '--accent-cyan');
+    const bgBase = cssVarHex(css, '--bg-base');
+    const elevated = mixHex('#ffffff', 0.9, bgBase);
+    const rule = css.match(/\.lang-pill__opt\.is-active[\s\S]*?background:\s*color-mix\(in srgb, var\(--accent-cyan\)\s+([\d.]+)%/);
+    expect(rule).toBeTruthy();
+    const tinted = mixHex(accentCyan, Number(rule![1]) / 100, elevated);
+    expect(contrastRatio(accentCyan, tinted)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  test('release badges meet AA on the orange-tinted pill (light and dark)', () => {
+    const bgBase = cssVarHex(css, '--bg-base');
+    const bgDark = darkCssVarHex(css, '--bg-base');
+    const lightText = remapHex(css, 'text-orange-200', false) ?? '#fed7aa';
+    expect(contrastRatio(lightText, mixHex('#ff6900', 0.2, bgBase))).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio('#fed7aa', mixHex('#ff6900', 0.2, bgDark))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  test('release badge text meets AA on the pixel measured under the glow at 360px (light)', () => {
+    // rgb(219, 196, 180): the rendered badge background sampled at 360px,
+    // where the page glow and the orange tint stack (issue #93).
+    const lightText = remapHex(css, 'text-orange-200', false) ?? '#fed7aa';
+    expect(contrastRatio(lightText, '#dbc4b4')).toBeGreaterThanOrEqual(4.5);
+  });
+
+  test('Homebrew label meets AA on the dark terminal card (dark)', () => {
+    const bgDark = darkCssVarHex(css, '--bg-base');
+    const text = remapHex(css, 'text-slate-500', true) ?? '#62748e';
+    expect(contrastRatio(text, mixHex('#020618', 0.7, bgDark))).toBeGreaterThanOrEqual(4.5);
   });
 });

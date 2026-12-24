@@ -1,7 +1,10 @@
 import { afterAll, beforeAll, expect, test } from 'bun:test';
 import { spawn, type Subprocess } from 'bun';
+import { join } from 'node:path';
 import { chromium } from 'playwright';
+import sharp from 'sharp';
 import { PUBLISHED_VERSION } from '../../src/consts';
+import { HOME_SCREENSHOTS } from '../../src/lib/home';
 
 let server: Subprocess;
 let browser: Awaited<ReturnType<typeof chromium.launch>>;
@@ -43,7 +46,7 @@ afterAll(async () => {
   await stopPreview.exited;
 }, 30_000);
 
-const ROUTES = ['/', '/es/', '/privacy/', '/es/privacy/', '/blog/', '/404.html'] as const;
+const ROUTES = ['/', '/es/', '/privacy/', '/es/privacy/', '/blog/', '/404.html', '/blog/v6-7-0-release/', '/es/blog/v6-7-0-release-es/'] as const;
 const WIDTHS = [320, 360, 390, 768, 1280, 1440, 2560] as const;
 
 test('home fits narrow and desktop viewports without document overflow', async () => {
@@ -132,10 +135,33 @@ test('native screenshot gallery loads in both themes and locales at 360 and 1280
           });
           const shots = page.locator('img[src*="screenshot"]');
           expect(await shots.count()).toBe(4);
-          for (const shot of await shots.all()) {
+          for (const [index, shot] of (await shots.all()).entries()) {
             await shot.scrollIntoViewIfNeeded();
             await shot.evaluate((img: HTMLImageElement) => img.decode());
-            expect(await shot.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(1000);
+            // Issue #77: the browser must pick one of the declared responsive
+            // variants (never the fixed full-size capture at 360px), and the
+            // picked file's real pixel width must match its descriptor.
+            const chosen = await shot.evaluate((img: HTMLImageElement) => ({
+              current: img.currentSrc,
+              sets: [
+                img.srcset,
+                ...[...(img.closest('picture')?.querySelectorAll('source') ?? [])].map(
+                  (s) => s.getAttribute('srcset') ?? '',
+                ),
+              ].filter(Boolean),
+            }));
+            const pathnameOf = (u: string) => new URL(u, origin).pathname;
+            const declared = chosen.sets
+              .flatMap((s) => s.split(',').map((e) => e.trim()))
+              .map((e) => {
+                const [u, d] = e.split(/\s+/);
+                return { url: u, width: Number(d?.replace(/w$/, '')) };
+              })
+              .filter((c) => pathnameOf(c.url) === pathnameOf(chosen.current));
+            expect(declared.length).toBeGreaterThan(0);
+            const meta = await sharp(join(process.cwd(), 'dist', pathnameOf(chosen.current).slice(1))).metadata();
+            expect(meta.width).toBe(declared[0].width);
+            if (width === 360) expect(declared[0].width).toBeLessThan(HOME_SCREENSHOTS[index].width);
           }
           expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
           expect(await page.locator('html').evaluate((el) => el.classList.contains('dark'))).toBe(scheme === 'dark');

@@ -20,7 +20,6 @@ const posthogKey = import.meta.env.PUBLIC_POSTHOG_KEY || '';
     const posthogKey = import.meta.env.PUBLIC_POSTHOG_KEY || '';
     const posthogHost = import.meta.env.PUBLIC_POSTHOG_HOST || 'https://us.i.posthog.com';
     let posthogClient: PostHog | null = null;
-    let posthogInitialized = false;
 
     function consentFromStorage(): boolean {
       try {
@@ -37,26 +36,56 @@ const posthogKey = import.meta.env.PUBLIC_POSTHOG_KEY || '';
       }
     }
 
+    function privacySignalSet() {
+      // The browser's own Do Not Track / Global Privacy Control signals win
+      // over a previously stored consent (issue #80).
+      try {
+        if (navigator.doNotTrack === '1') return true;
+        return Reflect.get(navigator, 'globalPrivacyControl') === true;
+      } catch {
+        return false;
+      }
+    }
+
+    function analyticsAllowed(): boolean {
+      return !privacySignalSet() && consentFromStorage();
+    }
+
     async function initPostHog() {
-      if (posthogInitialized || !consentFromStorage()) return;
-      posthogInitialized = true;
+      if (!analyticsAllowed()) return;
       const { default: posthog } = await import('posthog-js');
-      posthog.init(posthogKey, {
-        api_host: posthogHost,
-        person_profiles: 'identified_only',
-        capture_pageview: true,
-        capture_pageleave: true,
-        autocapture: true,
-      });
-      posthogClient = posthog;
+      // Consent may have been withdrawn, or a privacy signal appeared, while
+      // the chunk was loading: the stored choice at this point wins.
+      if (!analyticsAllowed()) return;
+      if (!posthogClient) {
+        posthog.init(posthogKey, {
+          api_host: posthogHost,
+          person_profiles: 'identified_only',
+          capture_pageview: true,
+          capture_pageleave: true,
+          autocapture: true,
+          respect_dnt: true,
+          // Explicit false: without it a project-level remote setting can
+          // switch exception autocapture on, which is not disclosed.
+          capture_exceptions: false,
+        });
+        posthogClient = posthog;
+      }
+      // PostHog persists its own opt-out, so a renewed consent must clear it.
+      // captureEventName false avoids an extra $opt_in event; one $pageview
+      // marks the renewed session instead (issue #69).
+      if (posthog.has_opted_out_capturing()) {
+        posthog.opt_in_capturing({ captureEventName: false });
+        posthog.capture('$pageview');
+      }
     }
 
     window.addEventListener(COOKIE_CONSENT_EVENT, function (event) {
       const detail = event instanceof CustomEvent ? event.detail : null;
       if (detail && detail.accepted === true) {
         void initPostHog();
-      } else if (posthogClient) {
-        posthogClient.opt_out_capturing();
+      } else {
+        posthogClient?.opt_out_capturing();
       }
     });
 
