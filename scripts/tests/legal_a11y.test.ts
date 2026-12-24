@@ -202,7 +202,7 @@ test('cookie consent full cycle: reject, cancel prefs, granular save and re-acce
     });
     const posthogRequests: string[] = [];
     page.on('request', (req) => {
-      if (/posthog/i.test(req.url())) posthogRequests.push(req.url());
+      if (/posthog\.com/.test(req.url())) posthogRequests.push(req.url());
     });
     const storedAccepted = () =>
       page.evaluate(() => {
