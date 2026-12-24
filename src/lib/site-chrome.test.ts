@@ -14,12 +14,19 @@ describe('first-party fonts', () => {
     expect(layout).not.toContain('fonts.gstatic.com');
   });
 
-  test('hero screenshot prioritizes LCP and built pages inline stylesheets', () => {
+  test('hero screenshot prioritizes LCP and built pages ship hashed external CSS (issue #70)', () => {
     const home = src('components/HomePage.astro');
     expect(home).toContain('fetchpriority="high"');
     const builtHome = readFileSync(join(import.meta.dir, '../../dist/index.html'), 'utf8');
-    expect(builtHome).not.toMatch(/<link[^>]+rel=["']stylesheet["']/);
-    expect(builtHome).toContain('<style>');
+    // The global stylesheet ships once as a hashed /_astro/ asset (immutable
+    // one-year cache in public/.htaccess) instead of ~35 KB of inline CSS
+    // repeated, uncacheable, in every HTML page.
+    const cssLink = builtHome.match(/<link[^>]+rel="stylesheet"[^>]+href="(\/_astro\/[^"]+\.css)"/)?.[1];
+    expect(cssLink).toBeDefined();
+    expect(cssLink).toMatch(/\/_astro\/.+\.[A-Za-z0-9_-]{8,}\.css$/);
+    expect(existsSync(join(import.meta.dir, '../../dist', cssLink!))).toBe(true);
+    const inlineBytes = [...builtHome.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].reduce((n, m) => n + m[1].length, 0);
+    expect(inlineBytes).toBeLessThan(8192);
   });
 
   test('font-face rules point at self-hosted latin woff2 files', () => {
