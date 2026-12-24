@@ -3,7 +3,12 @@
 // checks what is actually rendered, not the source.
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { spawn, type Subprocess } from 'bun';
-import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { createServer, type Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { tmpdir } from 'node:os';
+import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, type Browser, type BrowserContext, type Page } from 'playwright';
 
@@ -310,4 +315,104 @@ test('key routes have no serious or critical axe violations in light and dark at
     }
   }
 }, 120_000);
+});
+
+// Issue #80: a stored consent must not override the browser's own privacy
+// signals. With Do Not Track or Global Privacy Control active, PostHog must
+// not initialize at all. Like the exception-capture guard, PostHogInit only
+// mounts in builds carrying PUBLIC_POSTHOG_KEY, so this describe builds once
+// with a fake key into a temp dir, serves it locally and simulates the
+// navigator signals with an init script.
+describe('Do Not Track / Global Privacy Control (issue #80)', () => {
+  let dntServer: Server;
+  let dntOrigin = '';
+  let dntTmpDir = '';
+  let dntBrowser: Browser;
+
+  const MIME: Record<string, string> = {
+    '.html': 'text/html',
+    '.js': 'text/javascript',
+    '.css': 'text/css',
+    '.svg': 'image/svg+xml',
+    '.png': 'image/png',
+    '.txt': 'text/plain',
+    '.xml': 'application/xml',
+    '.json': 'application/json',
+    '.ico': 'image/x-icon',
+    '.woff2': 'font/woff2',
+  };
+
+  beforeAll(async () => {
+    dntTmpDir = mkdtempSync(join(tmpdir(), 'omnimon-landing-dnt-'));
+    const built = spawnSync('bunx', ['astro', 'build', '--outDir', dntTmpDir], {
+      cwd: process.cwd(),
+      env: { ...process.env, PUBLIC_POSTHOG_KEY: 'phc_test_error_capture' },
+      encoding: 'utf8',
+    });
+    expect(built.status, String(built.stderr).slice(-400)).toBe(0);
+    dntServer = createServer((req, res) => {
+      const urlPath = decodeURIComponent(new URL(req.url ?? '/', 'http://localhost').pathname);
+      let file = join(dntTmpDir, urlPath === '/' ? 'index.html' : urlPath.replace(/^\//, ''));
+      if (existsSync(file) && !extname(file)) {
+        const asDir = join(file, 'index.html');
+        if (existsSync(asDir)) file = asDir;
+      }
+      if (!existsSync(file)) {
+        res.writeHead(404);
+        res.end('not found');
+        return;
+      }
+      res.writeHead(200, { 'content-type': MIME[extname(file)] ?? 'application/octet-stream' });
+      res.end(readFileSync(file));
+    });
+    await new Promise<void>((resolve) => dntServer.listen(0, '127.0.0.1', resolve));
+    dntOrigin = `http://127.0.0.1:${(dntServer.address() as AddressInfo).port}`;
+    dntBrowser = await chromium.launch({ headless: true });
+  }, 180_000);
+
+  afterAll(async () => {
+    await dntBrowser?.close();
+    dntServer?.close();
+    if (dntTmpDir) rmSync(dntTmpDir, { recursive: true, force: true });
+  }, 30_000);
+
+  async function posthogRequests(signal?: 'dnt' | 'gpc'): Promise<string[]> {
+    const context = await dntBrowser.newContext();
+    const page = await context.newPage();
+    const requests: string[] = [];
+    page.on('request', (req) => {
+      if (/posthog\.com/.test(req.url())) requests.push(req.url());
+    });
+    await page.addInitScript(
+      (sig) => {
+        localStorage.setItem(
+          'omnimon-cookie-consent',
+          JSON.stringify({ accepted: true, timestamp: Date.now(), version: 1 }),
+        );
+        if (sig === 'dnt') {
+          Object.defineProperty(navigator, 'doNotTrack', { get: () => '1' });
+        } else if (sig === 'gpc') {
+          Object.defineProperty(navigator, 'globalPrivacyControl', { get: () => true });
+        }
+      },
+      signal ?? null,
+    );
+    await page.goto(`${dntOrigin}/`, { waitUntil: 'load' });
+    await page.waitForTimeout(signal ? 3000 : 8000);
+    await context.close();
+    return requests;
+  }
+
+  test('stored consent still initializes PostHog when no privacy signal is set (control)', async () => {
+    const requests = await posthogRequests();
+    expect(requests.length).toBeGreaterThan(0);
+  }, 60_000);
+
+  test('Do Not Track prevents initialization even with stored consent', async () => {
+    expect(await posthogRequests('dnt')).toEqual([]);
+  }, 60_000);
+
+  test('Global Privacy Control prevents initialization even with stored consent', async () => {
+    expect(await posthogRequests('gpc')).toEqual([]);
+  }, 60_000);
 });
