@@ -62,6 +62,7 @@
 	color-scheme: light;
 	--bg-base: #f3f7fc;
 	--bg-elevated: rgba(255, 255, 255, 0.9);
+	--bg-surface-solid: #ffffff;
 	--bg-code: #0b1220;
 	--surface-border: rgba(15, 40, 70, 0.14);
 	--surface-strong: rgba(15, 40, 70, 0.2);
@@ -81,6 +82,7 @@ html.dark {
 	color-scheme: dark;
 	--bg-base: #060a14;
 	--bg-elevated: rgba(12, 22, 38, 0.78);
+	--bg-surface-solid: #0c1626;
 	--bg-code: #04080f;
 	--surface-border: rgba(120, 152, 190, 0.18);
 	--surface-strong: rgba(148, 163, 184, 0.22);
@@ -255,7 +257,7 @@ html.dark #theme-toggle-moon {
 	padding: 0.75rem;
 	border-radius: 1rem;
 	border: 1px solid var(--surface-border);
-	background: var(--bg-elevated);
+	background: var(--bg-surface-solid);
 	box-shadow: var(--shadow-glow);
 }
 
@@ -279,7 +281,7 @@ html.dark #theme-toggle-moon {
 }
 
 .cookie-banner {
-	background: var(--bg-elevated);
+	background: var(--bg-surface-solid);
 	color: var(--text-main);
 	border-top: 1px solid var(--surface-border);
 	box-shadow: 0 -12px 40px color-mix(in srgb, var(--bg-base) 55%, transparent);

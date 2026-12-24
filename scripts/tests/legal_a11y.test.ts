@@ -315,6 +315,44 @@ test('key routes have no serious or critical axe violations in light and dark at
     }
   }
 }, 120_000);
+
+test('floating panels are fully opaque in both themes (issue #94)', async () => {
+  for (const theme of ['light', 'dark'] as const) {
+    const { context, page } = await newPage({ width: 360, theme });
+    try {
+      await page.goto(`${origin}/`, { waitUntil: 'domcontentloaded' });
+      const bannerBg = await page
+        .locator('.cookie-banner')
+        .evaluate((el) => getComputedStyle(el).backgroundColor);
+      expect(bannerBg, theme).toMatch(/^rgb\(\d+, \d+, \d+\)$/);
+      await page.locator('details.nav-menu summary').click();
+      const panelBg = await page
+        .locator('.nav-panel')
+        .evaluate((el) => getComputedStyle(el).backgroundColor);
+      expect(panelBg, theme).toMatch(/^rgb\(\d+, \d+, \d+\)$/);
+    } finally {
+      await context.close();
+    }
+  }
+});
+
+test('mobile menu closes on outside click (issue #94)', async () => {
+  const { context, page } = await newPage({ width: 360 });
+  try {
+    await page.goto(`${origin}/`, { waitUntil: 'domcontentloaded' });
+    await page.locator('details.nav-menu summary').click();
+    await page.waitForFunction(() =>
+      document.querySelector('details.nav-menu')?.hasAttribute('open') === true,
+    );
+    // The open panel covers the h1, so click a point genuinely outside it.
+    await page.mouse.click(20, 600);
+    await page.waitForFunction(() =>
+      document.querySelector('details.nav-menu')?.hasAttribute('open') === false,
+    );
+  } finally {
+    await context.close();
+  }
+}, 30_000);
 });
 
 // Issue #80: a stored consent must not override the browser's own privacy

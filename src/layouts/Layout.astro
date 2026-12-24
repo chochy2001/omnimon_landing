@@ -201,5 +201,20 @@ const articleJson = article
 				});
 			}
 		</script>
+		<script>
+			// Issue #94: close the mobile menu on outside interaction.
+			const navMenu = document.querySelector('details.nav-menu');
+			if (navMenu) {
+				document.addEventListener('pointerdown', (event) => {
+					if (
+						navMenu.hasAttribute('open') &&
+						event.target instanceof Node &&
+						!navMenu.contains(event.target)
+					) {
+						navMenu.removeAttribute('open');
+					}
+				});
+			}
+		</script>
 	</body>
 </html>
