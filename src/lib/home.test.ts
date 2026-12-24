@@ -78,4 +78,12 @@ describe('home copy', () => {
     expect(page).not.toContain('snapshotLine');
     expect(page).not.toContain('Starting security audit');
   });
+
+  test('the FAQ describes stable features, not the current release (issue #84)', () => {
+    for (const copy of [homeCopy.en, homeCopy.es]) {
+      for (const faq of copy.faqs) {
+        expect(`${faq.question} ${faq.answer}`).not.toMatch(/\d+\.\d+\.\d+/);
+      }
+    }
+  });
 });

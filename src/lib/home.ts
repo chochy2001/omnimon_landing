@@ -147,7 +147,7 @@ export const homeCopy: Record<ConsentLocale, HomeCopy> = {
     faqH2: 'Preguntas frecuentes',
     faqs: [
       {
-        question: `¿Qué incluye la versión ${v}?`,
+        question: '¿Qué incluye OmniMon?',
         answer:
           'Incluye Memory Guard para macOS, Zombie Killer, controles de privacidad y uso de IA, y mejoras en la protección de claves.',
       },
@@ -254,7 +254,7 @@ export const homeCopy: Record<ConsentLocale, HomeCopy> = {
     faqH2: 'Frequently asked questions',
     faqs: [
       {
-        question: `What is in version ${v}?`,
+        question: 'What does OmniMon include?',
         answer:
           'Memory Guard for macOS, Zombie Killer, AI privacy mode, a daily AI budget, and keyring hardening.',
       },
