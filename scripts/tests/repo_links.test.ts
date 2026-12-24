@@ -158,3 +158,23 @@ describe('served pages link the OmniMon repository at its current owner', () => 
     }
   });
 });
+
+describe('deployment docs stay consistent with the repository (issue #88)', () => {
+  const root = join(import.meta.dir, '..', '..');
+  const deploymentDoc = readFileSync(join(root, '.github', 'DEPLOYMENT.md'), 'utf8');
+  const deployWorkflow = readFileSync(join(root, '.github', 'workflows', 'deploy-hostinger.yml'), 'utf8');
+  const DENIES_SITEMAP = /ya no (lo )?emite/;
+
+  test('public/sitemap.xml is versioned in the repo (Astro copies public/ into dist/)', () => {
+    expect(existsSync(join(root, 'public', 'sitemap.xml'))).toBe(true);
+    expect(deploymentDoc).not.toMatch(DENIES_SITEMAP);
+    expect(deployWorkflow).not.toMatch(DENIES_SITEMAP);
+  });
+
+  test('any version quoted as current in DEPLOYMENT.md matches src/consts.ts', () => {
+    const quoted = deploymentDoc.match(/actualmente `\d+\.\d+\.\d+`/g) ?? [];
+    for (const mention of quoted) {
+      expect(mention).toContain(`\`${PUBLISHED_VERSION}\``);
+    }
+  });
+});

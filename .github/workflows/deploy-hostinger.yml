@@ -656,9 +656,10 @@ jobs:
           mkdir -p "$live_dir"
 
           # Las rutas salen del dist recien construido, no de una lista escrita
-          # a mano ni del sitemap del origen: ese sitemap lo dejo un despliegue
-          # manual viejo y ya no lo emite este build, asi que describe un sitio
-          # que no es el que se acaba de publicar.
+          # a mano ni de public/sitemap.xml: ese sitemap si forma parte de este
+          # build (esta versionado en el repo y Astro copia public/ a dist/),
+          # pero es una lista estatica que puede divergir del dist real y no
+          # describe lo que se acaba de publicar.
           fail=0
           checked=0
           while IFS= read -r route; do
