@@ -121,6 +121,9 @@ describe('configure preferences dialog', () => {
 describe('404 indexing', () => {
   test('404 page is noindex and emits no canonical', () => {
     expect(built('404.html')).toContain('content="noindex"');
+    expect(built('404.html')).not.toContain('rel="canonical"');
+    expect(built('es/404/index.html')).toContain('content="noindex"');
+    expect(built('es/404/index.html')).not.toContain('rel="canonical"');
   });
 });
 
