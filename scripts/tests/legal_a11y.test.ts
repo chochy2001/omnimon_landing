@@ -86,6 +86,45 @@ test('footer links to privacy, terms and cookies on every route, in both languag
   }
 });
 
+// WCAG AA for the light faint text token (CAPDESIS/omnimon#342): the
+// ratio is computed from the custom properties as rendered (theme light),
+// not from the source file, so token drift fails this guard directly.
+function srgbToLin(channel: number): number {
+  const c = channel / 255;
+  return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+}
+
+function hexLuminance(hex: string): number {
+  const n = parseInt(hex.slice(1), 16);
+  return 0.2126 * srgbToLin((n >> 16) & 255) + 0.7152 * srgbToLin((n >> 8) & 255) + 0.0722 * srgbToLin(n & 255);
+}
+
+function contrastRatio(fg: string, bg: string): number {
+  const a = hexLuminance(fg);
+  const b = hexLuminance(bg);
+  const [hi, lo] = a > b ? [a, b] : [b, a];
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+test('light --text-faint meets WCAG AA against --bg-base as rendered', async () => {
+  const { context, page } = await newPage({ theme: 'light' });
+  try {
+    await page.goto(`${origin}/`, { waitUntil: 'domcontentloaded' });
+    const tokens = await page.evaluate(() => {
+      const styles = getComputedStyle(document.documentElement);
+      return {
+        faint: styles.getPropertyValue('--text-faint').trim(),
+        base: styles.getPropertyValue('--bg-base').trim(),
+      };
+    });
+    expect(tokens.faint).toMatch(/^#[0-9a-f]{6}$/i);
+    expect(tokens.base).toMatch(/^#[0-9a-f]{6}$/i);
+    expect(contrastRatio(tokens.faint, tokens.base)).toBeGreaterThanOrEqual(4.5);
+  } finally {
+    await context.close();
+  }
+});
+
 test('skip link is the first tab stop and its target exists', async () => {
   for (const lang of ['es', 'en'] as const) {
     const { context, page } = await newPage();
