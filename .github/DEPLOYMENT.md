@@ -170,8 +170,11 @@ origen ya sirve.
    origen no sirva ninguna huella todavia (el primer despliegue del pipeline,
    que es la situacion de hoy) y que sirva exactamente el mismo SHA
    (republicacion). Si el origen sirve una huella que no es un SHA de 40
-   caracteres, o un SHA que no existe en el repositorio, o uno que no es
-   ancestro, el job falla antes de tocar el origen.
+   caracteres, o un SHA que no existe en el repositorio, o uno divergente o
+   fuera de `main`, el job falla antes de tocar el origen. Si sirve un commit
+   de `main` posterior al promocionado, el run llego tarde: omite la subida con
+   un aviso y termina en verde, porque produccion ya esta por delante. Lo prueba
+   `scripts/tests/deploy_advance_guard_test.sh`.
 
 ## Limites conocidos
 
