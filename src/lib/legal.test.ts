@@ -33,8 +33,8 @@ describe('legal copy', () => {
     expect(en.termsTitle).toContain('Terms');
     expect(es.cookiesTitle.toLowerCase()).toContain('cookies');
     expect(en.cookiesTitle).toContain('Cookie');
-    expect(es.updated).toBe('2026-09-25');
-    expect(en.updated).toBe('2026-09-25');
+    expect(es.updated).toBe('2026-12-20');
+    expect(en.updated).toBe('2026-12-20');
   });
 
   test('banner labels stay locale-specific', () => {
@@ -84,5 +84,33 @@ describe('legal copy', () => {
       expect(body).toContain('omnimon-cookie-consent');
       expect(body).toContain('365');
     }
+  });
+});
+
+describe('issue #79 privacy notice processors and redaction default', () => {
+  test('lists every real processor in both locales', () => {
+    const en = resolveLegalStrings('en').privacyBody.join('\n');
+    const es = resolveLegalStrings('es').privacyBody.join('\n');
+    for (const body of [en, es]) {
+      expect(body).toContain('CrabNebula');
+      expect(body).toContain('OpenRouter');
+      expect(body).toContain('Anthropic');
+      expect(body).toContain('Gemini');
+      expect(body).toContain('PostHog');
+      expect(body).toContain('GitHub');
+    }
+  });
+
+  test('describes redaction as off by default, not as always applied', () => {
+    const en = resolveLegalStrings('en').privacyBody.join('\n');
+    const es = resolveLegalStrings('es').privacyBody.join('\n');
+    expect(en).toContain('off by default');
+    expect(es).toContain('apagada por defecto');
+    expect(en).not.toContain('send redacted or user-supplied context');
+  });
+
+  test('notice date advanced past the criticized revision', () => {
+    expect(resolveLegalStrings('en').updated).toBe('2026-12-20');
+    expect(resolveLegalStrings('es').updated).toBe('2026-12-20');
   });
 });
