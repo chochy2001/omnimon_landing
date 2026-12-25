@@ -368,7 +368,13 @@ jobs:
       #
       # workflow_dispatch queda exento porque ahi retroceder es una decision
       # deliberada del operador y tiene que seguir siendo posible revertir.
+      #
+      # Si el origen ya sirve un commit de main posterior, este run llego tarde y
+      # no hay nada que corregir: se omite la subida con un aviso, en vez de
+      # dejar en rojo un main que esta bien publicado. Un commit divergente o
+      # fuera de main sigue siendo un fallo.
       - name: Verify the promoted SHA does not move production backwards
+        id: advance
         env:
           RELEASE_SHA: ${{ steps.target.outputs.sha }}
         run: |
@@ -428,8 +434,15 @@ jobs:
             exit 1
           fi
 
+          if git merge-base --is-ancestor "$RELEASE_SHA" "$served" \
+            && git merge-base --is-ancestor "$served" refs/remotes/origin/main; then
+            echo "::notice::El origen ya sirve ${served}, posterior a ${RELEASE_SHA} en main. Este run no sube nada."
+            echo "superseded=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
           if ! git merge-base --is-ancestor "$served" "$RELEASE_SHA"; then
-            echo "::error::El origen ya sirve ${served}, que no es ancestro de ${RELEASE_SHA}: otro run publico algo mas nuevo o divergente. Subir aqui dejaria produccion por detras de main. Si la reversion es deliberada, usa workflow_dispatch con release_sha=${RELEASE_SHA}."
+            echo "::error::El origen ya sirve ${served}, que no es ancestro de ${RELEASE_SHA}: otro run publico algo divergente o fuera de main. Subir aqui podria deshacerlo. Si la reversion es deliberada, usa workflow_dispatch con release_sha=${RELEASE_SHA}."
             exit 1
           fi
 
@@ -440,6 +453,7 @@ jobs:
       # resuelve, asi que curl fija solo la conexion TCP a la IP con
       # --connect-to. El SNI y la verificacion de hostname usan el nombre.
       - name: Resolve the strict FTPS identity
+        if: steps.advance.outputs.superseded != 'true'
         id: ftps
         env:
           TLS_NAME: ${{ secrets.HOSTINGER_FTPS_HOST }}
@@ -475,6 +489,7 @@ jobs:
       # cubre. La huella se registra solo para auditoria: el emisor rota el
       # certificado y fijarla convertiria cada renovacion en un despliegue roto.
       - name: Verify the strict FTPS endpoint before sending credentials
+        if: steps.advance.outputs.superseded != 'true'
         env:
           FTPS_HOST: ${{ steps.ftps.outputs.host }}
           FTPS_ADDR: ${{ steps.ftps.outputs.addr }}
@@ -502,6 +517,7 @@ jobs:
       # del certificado y ademas NO borra nada en el origen. Mismo patron que
       # captienda_landing contra este mismo pool, con deploys verdes medidos.
       - name: FTPS deploy dist to Hostinger
+        if: steps.advance.outputs.superseded != 'true'
         env:
           HOST: ${{ steps.ftps.outputs.host }}
           CONNECT_TO: ${{ steps.ftps.outputs.connect_to }}
@@ -557,6 +573,7 @@ jobs:
       # main". Sin ella, una subida que no llego al directorio que Apache sirve
       # reporta exito igual, que es como el origen se quedo en 6.3.0.
       - name: Assert live build fingerprint on public origin
+        if: steps.advance.outputs.superseded != 'true'
         env:
           RELEASE_SHA: ${{ steps.target.outputs.sha }}
         run: |
@@ -646,6 +663,7 @@ jobs:
           exit "$fail"
 
       - name: Smoke public URLs
+        if: steps.advance.outputs.superseded != 'true'
         run: |
           set -euo pipefail
           base="$SITE_URL"
@@ -766,6 +784,7 @@ jobs:
       #   este en el cuerpo servido. Ver scripts/robots_check.sh. Ningun otro
       #   asset entra en esta excepcion.
       - name: Assert live assets match the built artifact byte for byte
+        if: steps.advance.outputs.superseded != 'true'
         run: |
           set -euo pipefail
           . scripts/png_compare.sh
@@ -916,6 +935,7 @@ jobs:
         if: always()
         env:
           RELEASE_SHA: ${{ steps.target.outputs.sha }}
+          SUPERSEDED: ${{ steps.advance.outputs.superseded }}
         run: |
           set -euo pipefail
           {
@@ -923,6 +943,10 @@ jobs:
             echo
             echo "- Origen publico: ${SITE_URL}"
             echo "- SHA promocionado: \`${RELEASE_SHA:-sin resolver}\`"
-            echo "- Huella servida verificada como \`<meta name=\"${BUILD_META_NAME}\">\` en la URL publica"
+            if [ "$SUPERSEDED" = "true" ]; then
+              echo "- Sin subida: el origen ya sirve un commit posterior de main"
+            else
+              echo "- Huella servida verificada como \`<meta name=\"${BUILD_META_NAME}\">\` en la URL publica"
+            fi
             echo "- Resultado del job: ${{ job.status }}"
           } >> "$GITHUB_STEP_SUMMARY"
