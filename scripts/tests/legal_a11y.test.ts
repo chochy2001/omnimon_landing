@@ -2,20 +2,18 @@
 // contracts. Runs against the built site served by `astro preview`, so it
 // checks what is actually rendered, not the source.
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import { spawn, type Subprocess } from 'bun';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, type Browser, type BrowserContext, type Page } from 'playwright';
+import { startPreview } from './preview_server';
 
-let server: Subprocess;
+let preview: Awaited<ReturnType<typeof startPreview>>;
 let browser: Browser;
-const port = 4329;
-const origin = `http://127.0.0.1:${port}`;
+let origin = '';
 const axeSource = readFileSync(fileURLToPath(new URL('../../node_modules/axe-core/axe.min.js', import.meta.url)), 'utf8');
 
 // Hosts that only analytics or ad tags use. Nothing from this list may be
@@ -39,33 +37,25 @@ const BLOG_POSTS = [
   '/es/blog/v6-7-0-release-es/',
 ];
 
-describe('legal footer, cookie consent and a11y guards', () => {
+// One Chromium for the whole file. Under Bun 1.3.14 a browser launched after
+// another one was closed in the same process exits (code 0) at a later garbage
+// collection: "Target page, context or browser has been closed" in mid test.
 beforeAll(async () => {
-  // astro preview runs as a detached daemon: clear any leftover one first.
-  await spawn({ cmd: ['bun', 'run', 'astro', 'preview', 'stop'], cwd: process.cwd(), stdout: 'ignore', stderr: 'ignore' }).exited;
-  server = spawn({
-    cmd: ['bun', 'run', 'preview', '--', '--host', '127.0.0.1', '--port', String(port), '--strictPort'],
-    cwd: process.cwd(),
-    stdout: 'ignore',
-    stderr: 'ignore',
-  });
-  let ready = false;
-  for (let attempt = 0; attempt < 300 && !ready; attempt += 1) {
-    try {
-      ready = (await fetch(origin)).ok;
-    } catch {
-      await Bun.sleep(100);
-    }
-  }
-  if (!ready) throw new Error('Astro preview did not become ready');
   browser = await chromium.launch({ headless: true });
 }, 30_000);
 
 afterAll(async () => {
   await browser?.close();
-  server?.kill();
-  await server?.exited;
-  await spawn({ cmd: ['bun', 'run', 'astro', 'preview', 'stop'], cwd: process.cwd(), stdout: 'ignore', stderr: 'ignore' }).exited;
+}, 30_000);
+
+describe('legal footer, cookie consent and a11y guards', () => {
+beforeAll(async () => {
+  preview = await startPreview();
+  origin = preview.origin;
+}, 30_000);
+
+afterAll(async () => {
+  await preview?.stop();
 }, 30_000);
 
 async function newPage(opts: { width?: number; theme?: 'light' | 'dark'; consent?: boolean } = {}) {
@@ -491,7 +481,6 @@ describe('Do Not Track / Global Privacy Control (issue #80)', () => {
   let dntServer: Server;
   let dntOrigin = '';
   let dntTmpDir = '';
-  let dntBrowser: Browser;
 
   const MIME: Record<string, string> = {
     '.html': 'text/html',
@@ -507,7 +496,11 @@ describe('Do Not Track / Global Privacy Control (issue #80)', () => {
   };
 
   beforeAll(async () => {
-    dntTmpDir = mkdtempSync(join(tmpdir(), 'omnimon-landing-dnt-'));
+    // Inside the checkout: the build renames files into outDir, which fails when
+    // the system temp dir is on another filesystem.
+    const scratch = join(process.cwd(), 'node_modules/.cache');
+    mkdirSync(scratch, { recursive: true });
+    dntTmpDir = mkdtempSync(join(scratch, 'omnimon-landing-dnt-'));
     const built = spawnSync('bunx', ['astro', 'build', '--outDir', dntTmpDir], {
       cwd: process.cwd(),
       env: { ...process.env, PUBLIC_POSTHOG_KEY: 'phc_test_error_capture' },
@@ -531,17 +524,15 @@ describe('Do Not Track / Global Privacy Control (issue #80)', () => {
     });
     await new Promise<void>((resolve) => dntServer.listen(0, '127.0.0.1', resolve));
     dntOrigin = `http://127.0.0.1:${(dntServer.address() as AddressInfo).port}`;
-    dntBrowser = await chromium.launch({ headless: true });
   }, 180_000);
 
   afterAll(async () => {
-    await dntBrowser?.close();
     dntServer?.close();
     if (dntTmpDir) rmSync(dntTmpDir, { recursive: true, force: true });
   }, 30_000);
 
   async function posthogRequests(signal?: 'dnt' | 'gpc'): Promise<string[]> {
-    const context = await dntBrowser.newContext();
+    const context = await browser.newContext();
     const page = await context.newPage();
     const requests: string[] = [];
     page.on('request', (req) => {
@@ -566,6 +557,20 @@ describe('Do Not Track / Global Privacy Control (issue #80)', () => {
     await context.close();
     return requests;
   }
+
+  test('the Chromium in use stays connected across garbage collections', async () => {
+    const context = await browser.newContext();
+    try {
+      const page = await context.newPage();
+      for (let i = 0; i < 40; i += 1) {
+        Bun.gc(true);
+        expect(await page.evaluate(() => 1)).toBe(1);
+        await Bun.sleep(50);
+      }
+    } finally {
+      await context.close();
+    }
+  }, 30_000);
 
   test('stored consent still initializes PostHog when no privacy signal is set (control)', async () => {
     const requests = await posthogRequests();

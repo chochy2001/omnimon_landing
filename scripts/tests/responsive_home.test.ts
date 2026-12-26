@@ -1,49 +1,24 @@
 import { afterAll, beforeAll, expect, test } from 'bun:test';
-import { spawn, type Subprocess } from 'bun';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import sharp from 'sharp';
 import { PUBLISHED_VERSION } from '../../src/consts';
 import { HOME_SCREENSHOTS } from '../../src/lib/home';
+import { startPreview } from './preview_server';
 
-let server: Subprocess;
+let preview: Awaited<ReturnType<typeof startPreview>>;
 let browser: Awaited<ReturnType<typeof chromium.launch>>;
-const port = 4328;
-const origin = `http://127.0.0.1:${port}`;
+let origin = '';
 
 beforeAll(async () => {
-  server = spawn({
-    cmd: ['bun', 'run', 'preview', '--', '--host', '127.0.0.1', '--port', String(port), '--strictPort'],
-    cwd: process.cwd(),
-    stdout: 'ignore',
-    stderr: 'ignore',
-  });
-
-  let ready = false;
-  for (let attempt = 0; attempt < 300; attempt += 1) {
-    try {
-      const response = await fetch(origin);
-      ready = response.ok;
-      if (ready) break;
-    } catch {
-      await Bun.sleep(100);
-    }
-  }
-  if (!ready) throw new Error('Astro preview did not become ready');
+  preview = await startPreview();
+  origin = preview.origin;
   browser = await chromium.launch({ headless: true });
 }, 120_000);
 
 afterAll(async () => {
   await browser?.close();
-  server?.kill();
-  await server?.exited;
-  const stopPreview = spawn({
-    cmd: ['bun', 'run', 'astro', 'preview', 'stop'],
-    cwd: process.cwd(),
-    stdout: 'ignore',
-    stderr: 'ignore',
-  });
-  await stopPreview.exited;
+  await preview?.stop();
 }, 30_000);
 
 const ROUTES = ['/', '/es/', '/privacy/', '/es/privacy/', '/blog/', '/404.html', '/blog/v6-7-0-release/', '/es/blog/v6-7-0-release-es/'] as const;

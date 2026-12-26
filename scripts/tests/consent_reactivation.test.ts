@@ -17,10 +17,9 @@
 // PostHog host intercepted.
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
 import { chromium, type Browser, type BrowserContext, type Page } from 'playwright';
 
@@ -161,7 +160,11 @@ async function regrant(page: Page): Promise<void> {
 
 describe('consent lifecycle of the analytics client', () => {
   beforeAll(async () => {
-    outDir = mkdtempSync(join(tmpdir(), 'omnimon-landing-consent-'));
+    // Inside the checkout: the build renames files into outDir, which fails when
+    // the system temp dir is on another filesystem.
+    const scratch = join(root, 'node_modules/.cache');
+    mkdirSync(scratch, { recursive: true });
+    outDir = mkdtempSync(join(scratch, 'omnimon-landing-consent-'));
     const build = spawnSync('bunx', ['astro', 'build', '--outDir', outDir], {
       cwd: root,
       env: { ...process.env, PUBLIC_POSTHOG_KEY: 'phc_test_reactivation' },
