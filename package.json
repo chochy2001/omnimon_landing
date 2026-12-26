@@ -21,7 +21,7 @@
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
     "astro": "7.4.14",
-    "posthog-js": "^1.450.0",
+    "posthog-js": "^1.467.5",
     "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
