@@ -39,6 +39,7 @@ export type HomeCopy = {
   highlights: { title: string; description: string }[];
   flowKicker: string;
   flowH2: string;
+  flowNote: string;
   flowItems: { title: string; description: string }[];
   downloadKicker: string;
   downloadH2: string;
@@ -103,17 +104,19 @@ export const homeCopy: Record<ConsentLocale, HomeCopy> = {
     ],
     flowKicker: 'Herramientas de terminal',
     flowH2: 'Diagnóstico por línea de comandos',
+    flowNote:
+      'La CLI y la TUI no vienen en las descargas: el DMG, el cask de Homebrew, el MSI, el AppImage, el .deb y el .rpm traen solo la app de escritorio. Para usarlas, compílalas desde la carpeta v4 del código fuente.',
     flowItems: [
       {
-        title: 'omnimon tui',
+        title: 'cargo run -p cli -- tui',
         description: 'Vista interactiva de procesos, ranking y actividad del sistema en vivo.',
       },
       {
-        title: 'omnimon doctor',
+        title: 'cargo run -p cli -- doctor',
         description: 'Comprueba la salud del sistema y el estado de los controladores nativos.',
       },
       {
-        title: 'omnimon status --format json',
+        title: 'cargo run -p cli -- status --format json',
         description: 'Obtén el estado del sistema en JSON para usarlo en tus scripts.',
       },
     ],
@@ -153,7 +156,8 @@ export const homeCopy: Record<ConsentLocale, HomeCopy> = {
       },
       {
         question: '¿En qué plataformas funciona OmniMon?',
-        answer: 'macOS, Windows y Linux, con app de escritorio, CLI y TUI.',
+        answer:
+          'macOS, Windows y Linux. Las descargas traen la app de escritorio. La CLI y la TUI se compilan desde el código fuente.',
       },
       {
         question: '¿La IA es obligatoria?',
@@ -211,17 +215,19 @@ export const homeCopy: Record<ConsentLocale, HomeCopy> = {
     ],
     flowKicker: 'Terminal tools',
     flowH2: 'Run diagnostics from the command line',
+    flowNote:
+      'The CLI and TUI are not part of the downloads: the DMG, Homebrew cask, MSI, AppImage, .deb and .rpm ship the desktop app only. To use them, build them from the v4 folder of the source code.',
     flowItems: [
       {
-        title: 'omnimon tui',
+        title: 'cargo run -p cli -- tui',
         description: 'Interactive view of processes, ranking, and live system activity.',
       },
       {
-        title: 'omnimon doctor',
+        title: 'cargo run -p cli -- doctor',
         description: 'Check system health and native driver status.',
       },
       {
-        title: 'omnimon status --format json',
+        title: 'cargo run -p cli -- status --format json',
         description: 'Get system status as JSON for use in scripts.',
       },
     ],
@@ -260,7 +266,8 @@ export const homeCopy: Record<ConsentLocale, HomeCopy> = {
       },
       {
         question: 'Which platforms does OmniMon support?',
-        answer: 'macOS, Windows, and Linux, with a desktop app, CLI, and TUI.',
+        answer:
+          'macOS, Windows, and Linux. The downloads ship the desktop app. The CLI and TUI are built from source.',
       },
       {
         question: 'Is AI required?',

@@ -77,21 +77,50 @@ describe('home copy', () => {
     }
   });
 
-  test('both locales and the terminal example use published CLI commands', () => {
+  // Every download (DMG, cask, MSI, AppImage, .deb, .rpm) is a Tauri bundle of
+  // the desktop app: its only executable is omnimon-desktop. No download puts an
+  // `omnimon` command on PATH, so the home only shows commands that run from the
+  // source tree.
+  test('the terminal section only shows commands that work without an installed CLI', () => {
     for (const copy of [homeCopy.en, homeCopy.es]) {
-      const commands = copy.flowItems.map(({ title }) => title);
-      expect(commands).toContain('omnimon tui');
-      expect(commands).toContain('omnimon doctor');
-      expect(commands).not.toContain('omnimon monitor');
-      expect(commands).not.toContain('omnimon audit --security');
+      expect(copy.flowItems.map(({ title }) => title)).toEqual([
+        'cargo run -p cli -- tui',
+        'cargo run -p cli -- doctor',
+        'cargo run -p cli -- status --format json',
+      ]);
     }
     for (const locale of ['en', 'es'] as const) {
       const html = builtHome(locale);
+      expect(html).not.toMatch(/\bomnimon (tui|doctor|status)\b/);
       expect(html).toContain('cargo run -p cli -- tui');
       expect(html).toContain('cargo run -p cli -- doctor');
       expect(html).toContain('cargo run -p cli -- status --format json');
       expect(html).not.toContain('snapshotLine');
       expect(html).not.toContain('Starting security audit');
+    }
+  });
+
+  test('both locales say the downloads ship the desktop app and CLI and TUI are built from source', () => {
+    const expected = {
+      en: {
+        note: 'The CLI and TUI are not part of the downloads',
+        question: 'Which platforms does OmniMon support?',
+        answer:
+          'macOS, Windows, and Linux. The downloads ship the desktop app. The CLI and TUI are built from source.',
+      },
+      es: {
+        note: 'La CLI y la TUI no vienen en las descargas',
+        question: '¿En qué plataformas funciona OmniMon?',
+        answer:
+          'macOS, Windows y Linux. Las descargas traen la app de escritorio. La CLI y la TUI se compilan desde el código fuente.',
+      },
+    };
+    for (const locale of ['en', 'es'] as const) {
+      const { note, question, answer } = expected[locale];
+      const html = builtHome(locale);
+      expect(html).toContain(note);
+      expect(html).toContain(answer);
+      expect(homeCopy[locale].faqs.find((faq) => faq.question === question)?.answer).toBe(answer);
     }
   });
 
