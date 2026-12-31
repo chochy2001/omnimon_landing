@@ -9,8 +9,8 @@ Nested locally under `omnimon_apps/macmon/omnimon_landing` and gitignored by bot
 - **Styling:** Tailwind CSS `^4.3.5` via `@tailwindcss/vite`
 - **Runtime / Package Manager:** Node.js `>=24.23.0` and Bun `>=1.4.5` (minimums in [`package.json`](package.json); CI pins Node `24.23.0` and Bun `1.4.5` in [`.github/workflows/ci.yml`](.github/workflows/ci.yml))
 - **TypeScript:** `^6.0.3` (version pinned in [`package.json`](package.json))
-- **Testing & Quality:** `@astrojs/check` `^0.9.12`, `bun test`, Playwright `1.65.0`, `axe-core` `4.14.0`, `sharp` `^0.35.5`
-- **Analytics:** PostHog (`posthog-js ^1.450.0`) loaded only after explicit consent in the cookie banner
+- **Testing & Quality:** `@astrojs/check` `^0.9.12`, `bun test`, Playwright `1.66.1`, `axe-core` `4.14.0`, `sharp` `^0.35.6`
+- **Analytics:** PostHog (`posthog-js ^1.467.5`) loaded only after explicit consent in the cookie banner
 
 ## Scripts & Local Validation
 
@@ -36,7 +36,9 @@ bash scripts/tests/robots_check_test.sh
 bash scripts/tests/deploy_asset_gate_test.sh
 bash scripts/tests/deploy_strict_contract_test.sh
 bash scripts/tests/deploy_smoke_probe_test.sh
+bash scripts/tests/deploy_advance_guard_test.sh
 bash scripts/tests/version_json_test.sh
+bash scripts/tests/ci_contract_test.sh
 ```
 
 ## Project Structure
@@ -77,7 +79,7 @@ omnimon_landing/
 
 ## CI & Live Deploy (`https://omnimon.com.mx`)
 
-- **CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml))**: Runs on GitHub-hosted `ubuntu-latest` (`bun install --frozen-lockfile`, `bun audit`, `bun run build`, Playwright Chromium install, `bun run test`, and all 8 `scripts/tests/*_test.sh` contract suites).
+- **CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml))**: Runs on GitHub-hosted `ubuntu-latest` (`bun install --frozen-lockfile`, `bun audit`, `bun run check`, `bun run build`, Playwright Chromium install, `bun run test`, `bun run test:coverage`, and all 9 `scripts/tests/*_test.sh` contract suites).
 - **CD ([`.github/workflows/deploy-hostinger.yml`](.github/workflows/deploy-hostinger.yml))**: Runs on GitHub-hosted `ubuntu-latest` (`environment: production`), triggered automatically via `workflow_run` when `Landing CI` succeeds on a push to `main` (or manually via `workflow_dispatch` with a 40-char `release_sha`).
 - **Verification guarantees**:
   - Strict FTPS TLS hostname verification (`HOSTINGER_FTPS_HOST` under `*.hstgr.io` via `--connect-to` to `FTP_HOST`, `scripts/ftps_identity.sh`) before sending credentials.
